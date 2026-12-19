@@ -1,0 +1,3742 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Тихий сад • Мой дом</title>
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden
+}
+
+body {
+  color: #533923;
+  background: #edb376;
+  font: 600 16px/1.35 'Avenir Next', 'Trebuchet MS', Arial, sans-serif;
+  --dark: #583922;
+  --pale: #fff6df;
+  --line: #be8351;
+  --shadow: 0 4px 0 #945632, 0 7px 15px #622e1e30;
+  --forest: #3b674e
+}
+
+svg {
+  display: block;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  overflow: visible
+}
+
+button {
+  position: relative;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+  transition: filter .18s, translate .18s, background .2s
+}
+
+button:not(:disabled):hover {
+  filter: brightness(1.05);
+  translate: 0 -2px
+}
+
+button:active:not(:disabled) {
+  translate: 0 2px;
+  filter: brightness(.95)
+}
+
+button:focus-visible {
+  outline: 3px solid #337c74;
+  outline-offset: 3px
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: default
+}
+
+#game {
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none
+}
+
+#back,
+.room,
+#plants,
+#game:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden
+}
+
+#game:after {
+  content: '';
+  background-image: var(--grain);
+  opacity: .049;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1
+}
+
+.dust {
+  position: absolute;
+  height: 5px;
+  width: 5px;
+  border-radius: 100%;
+  background: #fffde3;
+  box-shadow: 0 0 7px 3px #fff3ae;
+  animation: float 7s infinite ease-in-out
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 22px)
+  }
+
+  50% {
+    opacity: .86;
+    transform: translate(24px, -23px)
+  }
+}
+
+header,
+footer,
+.row,
+.pill,
+.tool,
+.round,
+.city,
+.label,
+.btn,
+.badge,
+.help,
+.wallet,
+.tabs,
+.info,
+.tag,
+.counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px
+}
+
+header,
+footer {
+  position: absolute;
+  z-index: 2
+}
+
+header {
+  top: clamp(12px, 3.4vh, 36px);
+  left: 2.6%;
+  right: 2.6%;
+  justify-content: space-between;
+  font-size: clamp(14px, 1.48vw, 22px);
+  pointer-events: none
+}
+
+header>* {
+  pointer-events: auto
+}
+
+.pill,
+.round,
+footer,
+.label,
+.bubble,
+.tag {
+  border: 2px solid #a36940;
+  background: linear-gradient(#fffbee, #ffecc7);
+  box-shadow: var(--shadow), inset 0 0 0 3px #fff8df;
+  border-radius: 50px
+}
+
+.pill,
+.round {
+  height: clamp(46px, 6.6vh, 64px)
+}
+
+.pill {
+  padding: 0 18px;
+  font-weight: 750
+}
+
+.round {
+  aspect-ratio: 1
+}
+
+.row {
+  gap: clamp(6px, 1vw, 17px)
+}
+
+.wallet {
+  gap: 12px;
+  padding: 0 20px 0 12px
+}
+
+.wallet>span,
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 7px
+}
+
+.wallet>span+span {
+  border-left: 2px solid #dfbe93;
+  padding-left: 13px
+}
+
+.ico {
+  height: 1.75em;
+  width: 1.75em;
+  flex: none
+}
+
+.round .ico {
+  width: 55%;
+  height: 55%
+}
+
+.loc {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  gap: 12px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.16em
+}
+
+.loc .ico:first-child {
+  width: 1.4em
+}
+
+.loc .ico:last-child {
+  width: .82em
+}
+
+.spec {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 95%;
+  transition: transform .23s;
+  filter: drop-shadow(3px 6px 1px #8337111a)
+}
+
+.slot:hover .spec {
+  transform: scale(1.035)
+}
+
+.sway {
+  transform-origin: 0 0;
+  animation: sway 4.7s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s)
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.6deg)
+  }
+
+  to {
+    transform: rotate(1.7deg)
+  }
+}
+
+footer {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 3.3%;
+  border-radius: 32px;
+  padding: 10px 12px;
+  gap: 5px;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: bold;
+  max-width: 97%;
+  box-shadow: 0 6px #915531, 0 13px 20px #693a2145, inset 0 0 0 4px #fff9eb
+}
+
+footer:before {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #daae775f;
+  border-radius: 27px;
+  content: '';
+  pointer-events: none
+}
+
+.tool,
+.city {
+  height: clamp(75px, 10.8vh, 118px);
+  width: clamp(91px, 9vw, 154px);
+  flex-direction: column;
+  gap: 3px;
+  border-radius: 21px;
+  border: 2px solid transparent;
+  white-space: nowrap
+}
+
+.tool .ico {
+  width: 55%;
+  height: 60%
+}
+
+.tool:hover {
+  background: #edd6aa55
+}
+
+.tool.on {
+  background: #e1eac2;
+  border-color: #759256;
+  box-shadow: inset 0 0 0 3px #edf5d7;
+  color: #335837
+}
+
+.badge {
+  position: absolute;
+  top: 2%;
+  right: 6%;
+  border-radius: 20px;
+  min-width: 22px;
+  padding: 2px 5px;
+  line-height: 1.14;
+  font-size: .81em;
+  background: #698852;
+  border: 1.5px solid white;
+  color: white
+}
+
+.tool:first-child .badge {
+  background: #498899
+}
+
+.separator {
+  height: 65px;
+  width: 2px;
+  background: #dbbc8f;
+  margin: 0 4px
+}
+
+.city {
+  width: clamp(125px, 12vw, 200px);
+  background: linear-gradient(#799c66, #537f56);
+  color: #fff9e9;
+  border: 2px solid #3e6646;
+  box-shadow: 0 3px #37533b, inset 0 0 0 2px #ffffff38;
+  text-shadow: 0 1px 2px #243a26
+}
+
+.city .ico {
+  height: 59%;
+  width: 60%
+}
+
+#toast {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  top: 15%;
+  transform: translate(-50%, -10px);
+  background: #355840;
+  color: white;
+  padding: 11px 22px;
+  box-shadow: 0 4px 12px #50331c29;
+  opacity: 0;
+  border-radius: 25px;
+  pointer-events: none;
+  text-align: center;
+  transition: .24s;
+  width: max-content;
+  max-width: 90vw
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0)
+}
+
+.effect {
+  position: absolute;
+  width: 25px;
+  height: 31px;
+  pointer-events: none;
+  animation: drop .82s both ease-in;
+  z-index: 2
+}
+
+.effect svg {
+  width: 100%;
+  height: 100%
+}
+
+.effect.up {
+  animation: rise 1s both
+}
+
+@keyframes drop {
+  from {
+    translate: 0 -65px;
+    opacity: 0
+  }
+
+  30% {
+    opacity: 1
+  }
+
+  to {
+    translate: -18px 58px;
+    opacity: 0
+  }
+}
+
+@keyframes rise {
+  to {
+    translate: 0 -95px;
+    opacity: 0;
+    rotate: 26deg
+  }
+}
+
+dialog {
+  background: #fff5da;
+  border: 3px solid #9a603d;
+  color: var(--dark);
+  padding: 0;
+  border-radius: 28px;
+  box-shadow: 0 6px 0 #884c31, 0 20px 70px #46241377, inset 0 0 0 5px #fffbee;
+  width: min(760px, 94vw);
+  max-width: 96vw;
+  max-height: 90dvh;
+  overflow: hidden;
+  font-size: 16px
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: open .18s ease-out
+}
+
+dialog::backdrop {
+  background: #45261960;
+  backdrop-filter: blur(3px)
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    translate: 0 14px
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 22px 14px;
+  border-bottom: 1px solid #dcb987;
+  background: #ffeac1
+}
+
+.head .round {
+  height: 42px;
+  flex: none;
+  box-shadow: 0 2px #a76d49
+}
+
+.head .counter,
+.price {
+  white-space: nowrap
+}
+
+h2,
+h3,
+p,
+h4 {
+  margin: 0
+}
+
+h2,
+h3 {
+  font-family: Georgia, 'Times New Roman', serif
+}
+
+h2 {
+  font-size: clamp(21px, 2.1vw, 30px);
+  line-height: 1.13;
+  flex: 1
+}
+
+h3 {
+  font-size: 21px;
+  margin: 12px 0 5px
+}
+
+h4 {
+  font-size: 17px
+}
+
+.body {
+  padding: 18px 22px 25px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #caa175 transparent;
+  scrollbar-width: thin
+}
+
+p,
+.muted,
+small {
+  font-size: 14px;
+  color: #785b41;
+  font-weight: 500;
+  line-height: 1.5
+}
+
+p+p {
+  margin-top: 9px
+}
+
+.info {
+  justify-content: space-between;
+  border-bottom: 1px solid #e8cfaa;
+  padding: 12px 2px;
+  gap: 13px
+}
+
+.info>div {
+  flex: 1
+}
+
+.info>.ico {
+  width: 50px;
+  height: 50px
+}
+
+.counter {
+  gap: 4px
+}
+
+.counter .ico {
+  width: 23px;
+  height: 23px
+}
+
+.btn {
+  line-height: 1.18;
+  background: #517747;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 15px;
+  box-shadow: 0 3px #385538;
+  min-height: 43px;
+  gap: 6px;
+  flex-shrink: 0
+}
+
+.btn.alt {
+  background: #f8deb4;
+  color: #694529;
+  box-shadow: 0 3px #c38956
+}
+
+.btn.wide {
+  width: 100%;
+  margin: 12px 0 4px
+}
+
+.btn .ico {
+  width: 23px;
+  height: 23px
+}
+
+.tabs {
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 5px 0 14px
+}
+
+.tabs button {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 14px
+}
+
+.tabs .active {
+  color: #fff7e2;
+  background: var(--forest)
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 11px 8px 14px;
+  border: 1.5px solid #deb781;
+  background: #fffaea;
+  border-radius: 20px;
+  gap: 5px
+}
+
+.card>svg {
+  height: 132px;
+  width: 100%
+}
+
+.card .btn {
+  width: 92%;
+  margin-top: auto
+}
+
+.card small {
+  display: block;
+  font-size: 13px;
+  margin: 0 0 6px
+}
+
+.card .muted {
+  margin: auto 0
+}
+
+.map {
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  margin-bottom: 8px
+}
+
+.map>svg {
+  width: 100%
+}
+
+.map button {
+  position: absolute;
+  transform: translateX(-50%);
+  height: 44%;
+  width: 32%;
+  display: flex;
+  align-items: end;
+  justify-content: center
+}
+
+.map button span {
+  font-size: 15px;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: #fff2cf;
+  border: 2px solid #98623d;
+  box-shadow: 0 3px #855539
+}
+
+.map button:hover span {
+  background: #466c4c;
+  color: white;
+  border-color: #fff8df
+}
+
+.portrait {
+  width: 35%;
+  max-height: 260px;
+  flex: none
+}
+
+.inspect {
+  display: flex;
+  align-items: center;
+  gap: 18px
+}
+
+.inspect>div {
+  flex: 1
+}
+
+.statsline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 9px 0;
+  font-size: 15px
+}
+
+.line {
+  background: #e8d4b0;
+  height: 10px;
+  border-radius: 8px;
+  overflow: hidden
+}
+
+.line i {
+  background: #80a55d;
+  display: block;
+  height: 100%;
+  border-radius: 8px
+}
+
+.line.blue i {
+  background: #5babc0
+}
+
+.scroll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0
+}
+
+.scroll button {
+  border: 2px solid #d1a26d;
+  border-radius: 16px;
+  background: #fffbeb;
+  padding: 6px 12px;
+  font-size: 14px;
+  min-height: 46px
+}
+
+.scroll button svg {
+  height: 53px;
+  width: 75px;
+  margin: auto
+}
+
+.scroll button:hover {
+  background: #f4dfb6
+}
+
+.notice {
+  background: #f4dfb7;
+  padding: 12px 15px;
+  border-radius: 16px;
+  margin-bottom: 10px;
+  font-size: 14px
+}
+
+.info>.thumb {
+  flex: none
+}
+
+.thumb svg {
+  width: 100%;
+  height: 100%
+}
+
+.thumb {
+  width: 114px;
+  height: 68px;
+  border-radius: 12px;
+  overflow: hidden
+}
+
+.stamp {
+  color: #4d7945;
+  font-weight: bold
+}
+
+.dim {
+  opacity: .52;
+  filter: grayscale(.8)
+}
+
+.body textarea {
+  resize: none;
+  width: 100%;
+  border-radius: 12px;
+  background: #fffcf1;
+  padding: 9px;
+  border: 1px solid #dfb583;
+  margin-top: 8px
+}
+
+.body .row {
+  flex-wrap: wrap;
+  margin: 10px 0
+}
+
+.body .row .btn {
+  flex: 1
+}
+
+.body .row .ico {
+  height: 30px;
+  width: 30px
+}
+
+.head+.body {
+  min-height: 0
+}
+
+dialog #toast {
+  position: absolute;
+  top: auto;
+  bottom: 15px
+}
+
+@media(max-width:720px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px
+  }
+
+  .card>svg {
+    height: 101px
+  }
+
+  .head {
+    gap: 7px;
+    padding: 12px
+  }
+
+  .head .round {
+    height: 38px
+  }
+
+  .head .counter {
+    font-size: 13px
+  }
+
+  .body {
+    padding: 12px 12px 18px
+  }
+
+  .card h4,
+  h4 {
+    font-size: 15px
+  }
+
+  .info {
+    gap: 8px
+  }
+
+  .info>.ico {
+    width: 34px
+  }
+
+  .thumb {
+    width: 19%;
+    height: 62px
+  }
+
+  .btn {
+    font-size: 14px;
+    padding: 8px 10px
+  }
+
+  .map button span {
+    font-size: clamp(10px, 2.8vw, 15px);
+    padding: 4px 3px;
+    border-width: 1px;
+    border-radius: 9px
+  }
+
+  .tabs button {
+    padding: 5px 9px
+  }
+
+  .inspect {
+    gap: 7px
+  }
+
+  .portrait {
+    width: 29%
+  }
+
+  .statsline {
+    font-size: 13px
+  }
+
+  .row .btn {
+    min-width: 42%
+  }
+
+  .notice,
+  p,
+  .muted {
+    font-size: 13px
+  }
+}
+
+/* Дом всегда между верхней панелью и панелью инструментов. */
+#game {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+  padding: calc(10px + env(safe-area-inset-top)) max(5px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+  background: #badecf
+}
+
+#land,
+#land svg,
+#targets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none
+}
+
+#land:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #fff3ca33, transparent 70%, #61562742)
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0
+}
+
+#house {
+  position: relative;
+  height: min(100cqh, 164cqw);
+  width: min(100cqw, 83cqh);
+  filter: drop-shadow(0 8px 4px #5e391f3d);
+  touch-action: none
+}
+
+#house #back,
+#house #plants {
+  overflow: visible
+}
+
+header,
+footer {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: min(100%, 620px);
+  max-width: 100%;
+  min-width: 0;
+  gap: 5px
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(13px, 3.8vw, 18px)
+}
+
+header .round,
+header .pill {
+  height: clamp(40px, 6dvh, 50px);
+  box-shadow: 0 3px #935c39, 0 5px 9px #75421f24, inset 0 0 0 2px #fffbee
+}
+
+header .row,
+.wallet,
+.wallet>span {
+  gap: 4px
+}
+
+.wallet {
+  padding: 0 9px;
+  min-width: 0
+}
+
+.wallet>span+span {
+  padding-left: 6px
+}
+
+.wallet .ico {
+  width: 1.45em;
+  height: 1.45em
+}
+
+.loc {
+  position: relative;
+  left: auto;
+  transform: none;
+  gap: 5px;
+  font: 700 clamp(14px, 4.2vw, 20px) Georgia, serif;
+  padding: 0 13px
+}
+
+.loc .ico:first-child {
+  width: 1.22em
+}
+
+.loc .ico:last-child {
+  width: .76em
+}
+
+footer {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 24px;
+  padding: 6px 8px 9px;
+  gap: 5px 1px;
+  box-shadow: 0 4px #87512c, 0 8px 16px #63381355, inset 0 0 0 3px #fff9e8
+}
+
+footer:before {
+  display: none
+}
+
+.tool {
+  width: 100%;
+  height: clamp(55px, 8.5dvh, 79px);
+  gap: 1px;
+  font-size: clamp(10px, 2.88vw, 14px);
+  border-radius: 14px
+}
+
+.tool .ico {
+  width: 70%;
+  height: 66%
+}
+
+.badge {
+  top: 0;
+  right: 1%;
+  font-size: 11px;
+  padding: 2px 4px;
+  line-height: 1.15
+}
+
+.pair {
+  display: flex;
+  gap: 7px;
+  grid-column: 1/-1
+}
+
+.pair button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 5px;
+  height: clamp(42px, 5.7dvh, 52px);
+  min-height: 0;
+  font-size: clamp(12px, 3.5vw, 16px);
+  border-radius: 15px;
+  white-space: nowrap;
+  padding: 1px 5px
+}
+
+.pair .ico {
+  width: 28px;
+  height: 30px
+}
+
+.slot {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  min-width: 43px;
+  min-height: 44px;
+  display: grid;
+  place-items: end center;
+  touch-action: none;
+  outline-offset: -2px
+}
+
+.slot .spec {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  pointer-events: none
+}
+
+.slot.empty .spec {
+  height: 155%
+}
+
+.bar {
+  position: absolute;
+  bottom: -3px;
+  background: #ffeac6;
+  box-shadow: 0 1px 2px #79380f40;
+  border: 1.5px solid #774828;
+  height: 7px;
+  border-radius: 20px;
+  overflow: hidden;
+  width: 55%;
+  left: 22.5%
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: #71c2ce;
+  border-radius: 20px
+}
+
+.low .bar i {
+  background: #f29951
+}
+
+.bubble,
+.plus,
+.mark {
+  display: grid;
+  position: absolute;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid #935530;
+  background: #fff8db;
+  border-radius: 50%;
+  box-shadow: 0 3px 4px #74371840;
+  color: #48734d;
+  line-height: 1
+}
+
+.bubble {
+  display: none;
+  width: clamp(24px, 6vw, 32px);
+  right: 0;
+  top: 8%;
+  animation: bob 2.4s infinite ease-in-out
+}
+
+.low .bubble {
+  display: grid
+}
+
+.bubble .ico {
+  width: 70%;
+  height: 70%
+}
+
+.plus {
+  width: clamp(30px, 8vw, 43px);
+  font-size: 26px;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%)
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -4px
+  }
+}
+
+.editing .slot {
+  border: 2px dashed #fffce9;
+  border-radius: 22px;
+  background: #fff8e338;
+  box-shadow: 0 0 0 2px #6b472848
+}
+
+.editing .chosen {
+  background: #f7ea7699;
+  border-color: #446944
+}
+
+.editing .bubble,
+.editing .bar {
+  display: none
+}
+
+#targets {
+  overflow: visible;
+  z-index: 4
+}
+
+.mark {
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  width: clamp(42px, 10vw, 50px);
+  background: #517d51;
+  color: white;
+  border: 3px solid #fff3ca;
+  font-size: 27px;
+  box-shadow: 0 0 0 2px #4f6638, 0 4px 8px #60320759
+}
+
+.mark.swap {
+  background: #be6b39;
+  box-shadow: 0 0 0 2px #955538
+}
+
+.organize .prompt,
+.tray {
+  grid-column: 1/-1;
+  text-align: center;
+  font-size: clamp(12px, 3.5vw, 16px);
+  font-weight: bold
+}
+
+.tray {
+  display: flex;
+  gap: 3px;
+  justify-content: center
+}
+
+.furn {
+  flex: 1;
+  max-width: 63px;
+  height: clamp(40px, 6dvh, 58px);
+  border: 1px solid #cfa673;
+  background: #fffae9;
+  border-radius: 12px;
+  min-width: 0;
+  font-size: 26px
+}
+
+.furn svg {
+  width: 100%;
+  height: 96%;
+  overflow: hidden
+}
+
+.furn.active {
+  background: #dce7b9;
+  border-color: #527844
+}
+
+#toast {
+  font-size: 14px;
+  padding: 9px 16px;
+  top: 10%;
+  max-width: 88%
+}
+
+dialog #toast {
+  top: auto
+}
+
+.thumb {
+  background: #b9e2d9
+}
+
+.thumb svg.room {
+  position: static;
+  width: 100%;
+  height: 100%
+}
+
+.body {
+  max-width: 100%;
+  overflow-x: hidden
+}
+
+.head h2 {
+  overflow-wrap: anywhere;
+  min-width: 0
+}
+
+.body .info>div {
+  min-width: 0
+}
+
+.card {
+  min-width: 0;
+  overflow-wrap: anywhere
+}
+
+.card .btn {
+  width: auto;
+  max-width: 100%
+}
+
+.body .row .btn {
+  min-width: 0
+}
+
+.inspect {
+  gap: 10px
+}
+
+@media(max-width:600px) {
+  .head {
+    gap: 6px;
+    padding: 10px
+  }
+
+  .head h2 {
+    font-size: 19px
+  }
+
+  .head .round {
+    height: 39px
+  }
+
+  .body {
+    padding: 10px 11px 16px
+  }
+
+  .info {
+    gap: 6px
+  }
+
+  .body .btn {
+    font-size: 13px;
+    padding: 8px
+  }
+
+  .info>.thumb {
+    width: 16%;
+    height: 65px
+  }
+
+  .cards {
+    gap: 8px
+  }
+
+  .card {
+    padding: 8px 5px 12px
+  }
+
+  .card>svg {
+    height: 92px
+  }
+
+  .card small {
+    font-size: 12px
+  }
+
+  .body .row .btn {
+    flex-basis: 43%
+  }
+
+  .btn .ico {
+    width: 19px;
+    height: 19px
+  }
+
+  .map button span {
+    font-size: 11px
+  }
+
+  .tabs button {
+    padding: 6px 8px;
+    font-size: 13px
+  }
+
+  .head .counter {
+    gap: 2px
+  }
+
+  .head .counter .ico {
+    width: 18px
+  }
+
+  .scroll button {
+    font-size: 12px;
+    margin: 0;
+    padding: 5px 8px
+  }
+
+  .info>div {
+    overflow-wrap: anywhere
+  }
+
+  .loc {
+    padding: 0 9px
+  }
+
+  .wallet {
+    padding: 0 8px
+  }
+
+  .wallet b {
+    font-size: clamp(12px, 3.2vw, 15px)
+  }
+}
+
+@media(max-width:380px) {
+  header .loc .ico:first-child {
+    display: none
+  }
+
+  header .loc {
+    font-size: 14px;
+    padding: 0 6px
+  }
+
+  header {
+    gap: 3px
+  }
+
+  .wallet {
+    padding: 0 5px
+  }
+
+  .wallet>span,
+  .wallet {
+    gap: 2px
+  }
+
+  .wallet>span+span {
+    padding-left: 3px
+  }
+
+  header .round {
+    height: 38px
+  }
+
+  .pair .ico {
+    width: 23px
+  }
+
+  .badge {
+    font-size: 10px
+  }
+
+  .info>.thumb {
+    display: none
+  }
+
+  .body .info>.ico {
+    width: 26px
+  }
+
+  .body h4 {
+    font-size: 14px
+  }
+
+  .head h2 {
+    font-size: 17px
+  }
+
+  .body .info .btn {
+    font-size: 12px
+  }
+
+  .card .btn {
+    padding: 7px 5px
+  }
+
+  .head .round {
+    height: 35px
+  }
+}
+
+@media(max-height:650px) {
+  #game {
+    gap: 3px;
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(9px, env(safe-area-inset-bottom))
+  }
+
+  footer {
+    padding: 3px 5px 7px;
+    gap: 2px 0
+  }
+
+  .tool {
+    height: 53px
+  }
+
+  .pair button {
+    height: 38px
+  }
+
+  .pair .ico {
+    height: 26px
+  }
+}
+
+@media(min-aspect-ratio:13/10) {
+  #game {
+    grid-template-columns: minmax(0, 1fr) clamp(215px, 28vw, 360px);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 10px 3vw;
+    gap: 10px 2vw
+  }
+
+  #stage {
+    grid-area: 1/1/3/2
+  }
+
+  #house {
+    width: min(100cqw, 86cqh);
+    height: min(100cqh, 150cqw)
+  }
+
+  header {
+    grid-area: 1/2;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    align-self: end
+  }
+
+  header .loc {
+    order: -1;
+    width: 100%
+  }
+
+  header .round {
+    height: 40px
+  }
+
+  header {
+    font-size: 14px
+  }
+
+  .wallet {
+    padding: 0 6px
+  }
+
+  .wallet>span {
+    gap: 2px
+  }
+
+  footer {
+    grid-area: 2/2;
+    align-self: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px
+  }
+
+  footer .tool:nth-child(5) {
+    grid-column: 1/-1
+  }
+
+  .pair {
+    flex-direction: column;
+    gap: 6px
+  }
+
+  .pair button {
+    flex: auto;
+    font-size: 14px
+  }
+
+  .tool {
+    height: clamp(51px, 10vh, 96px)
+  }
+
+  .tray {
+    flex-wrap: wrap
+  }
+
+  .furn {
+    flex: 1 1 22%
+  }
+
+  .tool:nth-child(5) {
+    flex-direction: row
+  }
+
+  .tool:nth-child(5) .ico {
+    width: 32px
+  }
+
+  .organize .prompt {
+    font-size: 13px
+  }
+
+  #toast {
+    top: 8%
+  }
+}
+
+@media(min-aspect-ratio:13/10) and (max-height:510px) {
+  #game {
+    grid-template-columns: minmax(0, 1fr) 267px;
+    gap: 5px;
+    padding: 6px 10px 9px
+  }
+
+  header .loc {
+    width: auto;
+    font-size: 15px
+  }
+
+  header .pill,
+  header .round {
+    height: 35px
+  }
+
+  header {
+    gap: 5px
+  }
+
+  footer {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px
+  }
+
+  .tool {
+    font-size: 11px
+  }
+
+  .tool:nth-child(5) {
+    grid-column: 2/4 !important
+  }
+
+  .pair {
+    flex-direction: row
+  }
+
+  .pair button {
+    font-size: 12px
+  }
+
+  .pair .ico {
+    width: 22px
+  }
+
+  .mark {
+    width: 35px
+  }
+
+  .plus {
+    width: 24px;
+    font-size: 19px
+  }
+
+  .bar {
+    height: 5px
+  }
+
+  .bubble {
+    width: 20px
+  }
+
+  .furn {
+    height: 35px
+  }
+
+  .slot {
+    min-height: 30px;
+    min-width: 30px
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+
+  *,
+  *:after {
+    transition: none !important;
+    animation: none !important
+  }
+
+  .effect {
+    display: none
+  }
+}
+.pair .city{width:100%}
+.planting .notice{display:none}
+.planting h3{margin:8px 0 0;font-size:18px}
+.planting .scroll{margin:5px 0;gap:6px}
+.planting .scroll button{font-size:13px;padding:4px 8px;min-height:44px}
+.planting .scroll button svg{height:36px;width:50px}
+.planting .cards{margin:6px 0}
+.planting .btn.wide{margin-top:5px}
+@media(max-height:700px){.planting .card>svg{height:53px}.planting .card{padding:3px 4px 8px;gap:2px}.planting .card small{margin:0}.planting h3{font-size:16px;margin:6px 0}.planting .card .btn{min-height:38px}.planting .scroll button{font-size:12px}.planting .btn.wide{margin-top:4px;min-height:38px}.planting .scroll button svg{height:27px}}
+@media(max-width:480px){.tray{gap:2px}.furn{min-height:42px}}
+.schedule {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.careBtn {display:flex;align-items:center;text-align:left;background:#e4edcf;color:#355637;border:1.5px solid #91aa69;border-radius:15px;gap:8px;min-height:60px;padding:7px 10px;box-shadow:0 2px #779157}
+.careBtn .ico{width:37px;height:37px}.careBtn b,.careBtn small{display:block;white-space:nowrap;font-size:15px}
+.careBtn small{font-weight:bold;font-variant-numeric:tabular-nums;color:#49714d;font-size:14px}
+.careBtn:disabled{opacity:1;background:#f8e9cb;color:#714f38;border-color:#debe8c;box-shadow:none}
+.careBtn:disabled small{color:#82593a}.careBtn:disabled .ico{opacity:.68}.slot.resting .spec{opacity:.66}
+@media(max-width:480px){.careBtn{padding:5px 6px;min-height:54px;gap:5px}.careBtn b{font-size:13px}.careBtn small{font-size:12px}.careBtn .ico{width:30px;height:30px}.inspect h3{margin-top:0;font-size:18px}}
+@media(max-width:350px){.careBtn .ico{width:25px;height:25px}.careBtn small{font-size:11px}.careBtn b{font-size:12px}}
+#growthState{font-size:13px;font-weight:700;line-height:1.35;color:#3c694a;margin-top:8px}
+#growthState.stopped{color:#98512c}
+.leftTime b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rule{margin:10px 0 0;background:#f6e5c4;border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4}
+@media(max-height:660px){.rule{font-size:12px;margin:6px 0 0;padding:5px 8px}#metrics .statsline{margin:4px 0}.schedule{margin:8px 0}.inspect h3{margin:0}.careBtn{min-height:48px}}
+.plantActions{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;margin:12px 0 4px}
+.plantActions .btn{min-width:0;white-space:nowrap;padding:6px 3px;font-size:clamp(12px,3.55vw,16px)}
+@media(max-height:660px){.plantActions{margin:8px 0 2px}.plantActions .btn{min-height:40px}}
+.tray{width:100%;flex-wrap:nowrap;min-width:0;gap:4px}
+.tray .furn{flex:1 1 0;min-width:0;min-height:44px;max-width:64px;touch-action:manipulation}
+.tray .turn{max-width:44px;font:700 29px/1 Georgia;color:#416849;background:#e4edcf;border-color:#96a776}
+.tray .stored{border:2px dashed #bb8157;background:#f6dfbd}
+.tray .stored svg{opacity:.6}
+.decorCards h4{text-wrap:balance}.decorCards .btn{min-height:44px}
+.decorTabs{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0;justify-content:space-between}
+.decorTabs button{flex:1 0 auto;min-height:44px;padding:4px 8px}
+.roomNote{line-height:1.42}.roomNote b{display:inline-block;margin-bottom:3px}
+@media(max-width:460px){.decorTabs button{font-size:12px;padding:3px 4px}.roomNote{font-size:12px;padding:9px 12px}.decorCards h4{font-size:14px}.decorCards .btn{font-size:13px}}
+@media(max-width:350px){.decorTabs button{padding:3px 2px;font-size:11px}.tray{gap:2px}}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}
+.perk{--accent:#34747c;--rail:#d6e5dc;--tint:#d9eeee;background:#fffdf1;border:1.5px solid #dfbf90;box-shadow:0 3px #edd6af;border-radius:20px;padding:14px 15px 16px;min-width:0}
+.lightPerk{--accent:#a75a29;--rail:#f1ddba;--tint:#ffebbe}
+.perkTop,.perkFoot,.perkIcon,.perkDone{display:flex;align-items:center;gap:8px}
+.perkIcon{width:44px;height:44px;border-radius:50%;justify-content:center;flex:none;background:var(--tint)}
+.perkIcon .ico{width:32px;height:32px}
+.perkTop h3{margin:0 0 2px;font-size:19px;line-height:1.1}
+.perkTop small{display:block;font-size:13px;line-height:1.25}
+.perkTop>b{margin-left:auto;white-space:nowrap;color:var(--accent);font-size:15px;font-variant-numeric:tabular-nums}
+.perkSteps{display:flex;gap:5px;margin:12px 0 8px}
+.perkSteps i{height:7px;flex:1;background:var(--rail);border-radius:8px}
+.perkSteps i.filled{background:var(--accent)}
+.perk p{line-height:1.35;font-size:14px}
+.perkFoot{justify-content:space-between;margin-top:11px}
+.perkFoot strong{font-size:17px;color:var(--accent);white-space:nowrap}
+.perkFoot strong span{color:#94785c}
+.perkFoot .btn,.perkDone{min-height:44px;min-width:0;gap:5px;padding:7px 11px;font-size:14px}
+.perkDone{color:#3e653a;background:#e6efd3;border-radius:15px;justify-content:center}
+.perkNote{text-align:center;margin:15px 0 0;font-size:14px}
+.perkNote b{white-space:nowrap;color:#3e653a}
+.perk{display:flex;flex-direction:column}
+.perk p{flex:1}
+.perkNote{position:relative}
+.perkNote #toast{top:50%;bottom:auto;max-width:100%;font-size:12px;line-height:1.15;padding:6px 9px;transform:translate(-50%,-50%)}
+.perkNote:has(.show)>span{visibility:hidden}
+@media(max-width:370px),(min-width:601px) and (max-width:740px){
+ .perk{padding:10px 10px 13px}.perkTop h3{font-size:17px}.perkTop small,.perk p,.perkNote{font-size:12px}.perkTop>b{font-size:13px}
+ .perkFoot strong{font-size:14px}.perkFoot .btn,.perkDone{font-size:12px;gap:4px;padding:6px 8px}.perkFoot .counter{gap:2px}
+ .perkIcon{width:36px;height:36px}.perkIcon .ico{width:27px;height:27px}.perkSteps{margin:9px 0 7px}
+}
+@media(max-width:500px), (min-aspect-ratio:13/10) and (max-width:1000px){
+  header .wallet.stack{flex-direction:column;align-items:flex-start;gap:0;line-height:1;font-size:12px;padding:1px 9px}
+  header .wallet.stack span{border:0;padding:0;gap:4px}
+  header .wallet.stack b{font-size:12px}
+  header .wallet.stack .ico{width:16px;height:16px}
+}
+@media(min-width:555px) and (max-height:490px){
+  .perks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  dialog:has(.perks) .body{padding:9px 10px 11px}
+  dialog:has(.perks) .head{padding:6px 12px}
+  dialog:has(.perks) .perkNote{margin-top:9px}
+  .perk{padding:9px 9px 11px}.perkTop h3{font-size:16px}.perkTop small,.perk p{font-size:12px}
+  .perkFoot{margin-top:8px;gap:4px}.perkFoot .btn .counter{gap:1px}.perkFoot .btn .ico{width:16px;height:16px}.perkFoot strong{font-size:13px}.perkFoot .btn{font-size:12px;padding:6px;gap:3px}
+  .perkIcon{width:34px;height:34px}.perkIcon .ico{width:25px;height:25px}
+  .perkTop>b{font-size:13px}.perkSteps{margin:8px 0 6px}
+}
+
+/* Sill Garden — садовая мастерская */
+body{--pine:#174f48;--mint:#dbefcf;--paper:#fffbed;--bark:#754634;--honey:#ffda83;--forest:var(--pine);color:#453126;font-family:'Avenir Next','Trebuchet MS',Arial,sans-serif}
+#game:after{opacity:.027}
+#land:after{background:linear-gradient(180deg,#fffde710,transparent 46%,#143f4040)}
+#house{filter:drop-shadow(0 10px 6px #32311f50)}
+header .pill,header .round,footer,dialog{background:linear-gradient(#fffef4,#fff2d6);border:2px solid var(--bark);box-shadow:inset 0 0 0 2px #fffef2,0 3px #8f593b,0 7px 12px #45251833}
+header .loc,.pair .city,dialog .btn:not(.alt):not(.danger):not(:disabled){background:linear-gradient(#317665,#1b534d);color:var(--paper);border-color:#143f39;box-shadow:inset 0 0 0 2px #ffffff38,0 3px #113e39}
+header .loc .ico:last-child{filter:brightness(0) invert(1)}
+.wallet,.badge,.counter{font-variant-numeric:tabular-nums}
+footer{gap:6px 3px;border-radius:22px}
+.tool{font-weight:700;color:#493629}
+.tool .ico{filter:drop-shadow(0 2px 1px #75463433)}
+footer .tool.on{background:var(--mint);color:#143e36;box-shadow:inset 0 0 0 2px #286454,inset 0 -5px #93c491}
+.tool.on:after{content:'✓';position:absolute;left:1px;top:0;background:var(--pine);color:white;border-radius:50%;width:17px;font:700 12px/17px Arial}
+.tool .badge{color:white;background:#325f43;font-size:12px;box-shadow:0 0 0 2px #fff9eb}
+.tool #water{background:#236372}
+.plus{background:#ffffed;border:2px solid #326758;color:#1b5b4b;box-shadow:0 2px #245044,0 4px 8px #50251e42;font-family:Arial,sans-serif;font-weight:700}
+.slot:hover .plus,.slot:focus-visible .plus{background:var(--honey);scale:1.04}
+.low .bubble{background:#fffcef;border-color:#276350;box-shadow:0 0 0 2px #fff1bf,0 4px 7px #54342e55}
+.bar{height:8px;background:#fff8df;border-color:#5e4936}.bar i,.low .bar i{background:#2584ab}
+button:focus-visible{outline:3px solid #123f4a;outline-offset:1px;box-shadow:0 0 0 6px #fff6b8!important}
+dialog{border-radius:24px;color:#403127}
+dialog::backdrop{background:#132f31a1;backdrop-filter:blur(4px)}
+dialog .head{background:#dfedce;color:#1d493d;border-color:#b1bf99}
+dialog .tabs button.active{background:var(--pine);color:white}
+dialog .card{background:#fffdf6;border-color:#e4cba3;box-shadow:0 2px #dbc097}
+dialog:has(.planting){max-width:min(94vw,540px)}
+#gardenNote{grid-column:1/-1;order:-1;text-align:center;padding:4px 1px 6px;color:var(--pine);font-size:clamp(12px,3.4vw,16px);border-bottom:1px solid #ddc79e;line-height:1.25}
+@media(max-height:650px){#gardenNote{display:none}}
+@media(min-aspect-ratio:13/10) and (min-height:570px){
+ #game{grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);row-gap:16px}
+ #stage{grid-row:1/4}header{grid-row:1;align-self:end}footer{grid-row:2;align-self:start;padding:12px;gap:8px}
+ footer .tool{background:#f8eaca;border-radius:14px;font-size:15px}
+ footer .tool:nth-child(5){height:44px;background:#e4edcf;color:#234c40}
+ .tool .badge{right:7px;top:6px}.pair button{font-size:15px}
+}
+@media(min-aspect-ratio:13/10) and (max-height:650px){footer{gap:3px;padding:5px}.tool{max-height:54px}}
+@media(max-width:350px){header .loc{padding:0 6px}.tool .badge{font-size:10px}.pair button{font-size:11px}}
+@media(hover:hover){footer .tool:not(.on):hover{background:#e5efce}}
+dialog:has(.gardenNews){max-width:min(92vw,420px)}
+dialog .gardenNews{text-align:center;padding:clamp(14px,5vw,26px);overflow-y:auto}
+.gardenNews h2{color:var(--pine);font:700 26px/1.2 Georgia,serif;margin:8px 0 12px}
+.gardenNews p{font-size:16px;line-height:1.45;margin:10px 0}
+.gardenNews .btn{min-height:46px;margin:16px 0 3px}
+.firstPot .spec{filter:drop-shadow(0 0 6px #fff3a1) drop-shadow(0 0 3px #fff)}
+.firstPot .plus{background:#ffdf8a;animation:invite 2.4s ease-in-out infinite}
+@keyframes invite{50%{box-shadow:0 0 0 6px #ffefada6,0 0 14px 7px #ffdc72}}
+.seedHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(57% + clamp(21px,5vw,29px));color:#245144;background:#fff9de;border:1.5px solid #865033;border-radius:20px;box-shadow:0 3px 5px #62311135;font-size:clamp(12px,3.3vw,16px);font-weight:700;line-height:1.25;padding:5px 11px;white-space:nowrap;pointer-events:none}
+.seedHint:after{content:'';position:absolute;left:50%;bottom:-5px;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:inherit;border:solid #865033;border-width:0 1px 1px 0}
+@media(prefers-reduced-motion:reduce){.firstPot .plus{animation:none}}
+.peek{transform-origin:0 0;animation:peek 1.9s ease-in-out both;pointer-events:none}
+@keyframes peek{0%{transform:scale(.06);opacity:0}25%{transform:scale(1.12) rotate(-10deg);opacity:1}40%,77%{transform:scale(1) rotate(4deg);opacity:1}100%{transform:none;opacity:1}}
+.shoot:not(.peek) .glints{display:none}
+@media(prefers-reduced-motion:reduce){.peek{animation:none}}
+#plants{pointer-events:none}#plants .slot{pointer-events:auto}
+#ginger{position:absolute;width:22.5%;height:9.78%;transform:translate(-50%,-50%);border-radius:50%;padding:0;background:none;overflow:visible}
+#ginger:disabled{opacity:1;pointer-events:none}
+#ginger:before{content:'';position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:max(100%,44px)}
+#ginger svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:49% 75%;pointer-events:none}
+#ginger.stretch svg{animation:stretchCat 1.15s ease-in-out}
+@keyframes stretchCat{30%{transform:scale(1.16,.83) rotate(3deg)}60%{transform:scale(.94,1.14) rotate(-5deg)}85%{transform:scale(1.03,.96)}}
+@media(prefers-reduced-motion:reduce){#ginger.stretch svg{transform:scale(1.06,.92)}}
+.slot.resting .spec:has(.peek){opacity:1}
+#nickname{display:block;width:100%;margin:12px 0;padding:12px;color:var(--pine);background:#fffaf0;border:1.5px solid #b78a5c;border-radius:12px;font-family:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
+.albumTabs{display:flex;justify-content:center}.albumTabs button{min-height:40px}
+.albumEntry,.postArt{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.albumEntry{padding:10px 12px;border-bottom:1px dashed #cda772;background:#fffaeb;border-radius:14px;margin:6px 0}
+.albumEntry>svg,.postArt>svg{width:24%;height:105px;flex:none}.albumEntry>div,.postArt>div{flex:1;min-width:0}
+.albumEntry .btn,.species .btn{font-size:13px;min-height:38px;white-space:normal;padding:6px 10px}.species .stamp{font-size:13px}
+.chronicle:not(:empty){border-top:1px solid #e4cba7;margin:9px 0;padding-top:5px;color:#684428;font-size:13px}
+.chronicle div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;padding:2px 0}.chronicle time{font-weight:bold}
+.postcard{padding:clamp(14px,4vw,27px);background:repeating-linear-gradient(115deg,#c97252 0 10px,#fff6dc 10px 20px,#568d82 20px 30px,#fff6dc 30px 40px);border:5px solid transparent;border-radius:12px;box-shadow:inset 0 0 0 500px #fff7df,0 4px 8px #8e63332b;background-origin:border-box}
+.postArt>svg{background:#e2ebcc;outline:3px dotted #96784a;outline-offset:3px;margin:5px 10px 9px 4px}.postcard p{border-top:1px dashed #c79868;padding-top:16px;font:italic 20px/1.5 Georgia,serif}.postcard>b{display:block;text-align:right;font:italic bold 20px Georgia,serif;color:var(--pine)}
+@media(max-width:500px){.cards.species{grid-template-columns:repeat(2,minmax(0,1fr))}.albumEntry{padding:8px;gap:7px}.albumEntry .chronicle{font-size:12px}}
+/* Меняются только фон и стекло: растения, кот и панели рисуются отдельно. */
+#land,#back{transition:filter 2.8s ease}
+#back .cloudSky,#back .lateSky,#back .rainGlass,#back .bulbGlow{opacity:0}
+#back :is(.cloudSky,.lateSky,.rainGlass,.bulbGlow,.sunDisk,.rays){transition:opacity 2.8s ease}
+#game[data-weather="1"] #land{filter:saturate(.6) brightness(.93)}
+#game[data-weather="1"] #back{filter:saturate(.85) brightness(.97)}
+#game:is([data-weather="1"],[data-weather="3"]) #back .cloudSky,
+#game[data-weather="2"] #back :is(.lateSky,.bulbGlow),#game[data-weather="3"] #back .rainGlass{opacity:1}
+#game:not([data-weather="0"]) #back .sunDisk,#game:not([data-weather="0"]) #back .rays{opacity:0}
+#game[data-weather="2"] #back{filter:sepia(.14) saturate(1.19) brightness(.98)}
+#game[data-weather="2"] #land{filter:sepia(.5) saturate(1.3) hue-rotate(-26deg) brightness(.88)}
+#game[data-weather="3"] #land{filter:saturate(.56) brightness(.78) hue-rotate(15deg)}
+#game[data-weather="3"] #back{filter:saturate(.76) brightness(.91)}
+#back [data-prop="4"] ellipse[ry="13"]{fill:#fff0c2;transition:fill 2s,filter 2s}
+#game[data-weather="2"] #back [data-prop="4"] ellipse[ry="13"]{fill:#fffea3;filter:drop-shadow(0 0 6px #ffbd34)}
+#game[data-weather="3"] #back .rainGlass>g>g{animation-name:rainSlide;animation-timing-function:ease-in;animation-iteration-count:infinite}
+@keyframes rainSlide{0%{opacity:0;transform:translateY(-8px)}18%,68%{opacity:.94}100%{opacity:0;transform:translateY(25px)}}
+</style>
+</head>
+<body>
+<main id="game">
+<div id="land"></div><header></header>
+<section id="stage"><div id="house"><div id="back"></div><button id="ginger" aria-label="Погладить кота" data-a="cat"></button><div id="plants"></div><div id="targets"></div></div></section><footer></footer></main>
+<dialog aria-labelledby="title"></dialog><aside role="status" id="toast"></aside>
+<script>
+(() => {
+  'use strict';
+  // У каждого растения четыре независимых срока следующего ухода в реальном времени.
+  const policy = [
+    { name: 'Полив', hours: 6, coins: 8 },
+    { name: 'Спрей', hours: 6, coins: 6 },
+    { name: 'Питание', hours: 12, coins: 16 },
+    { name: 'Очистка', hours: 8, coins: 10 }
+  ];
+  const hour = 3600, HOUR_MS = hour * 1000, GROW_MS = 24 * HOUR_MS;
+  const required = [0,1,2]; // полив, опрыскивание и питание; чистка не обязательна
+  const foodPrice = 24, foodPack = 3;
+  function clock(seconds) {
+    const n = Math.ceil(seconds), m = Math.floor(n / 60), s = n % 60;
+    if (n % hour === 0 && n) return `${n/hour} ч`;
+    return m ? `${m} мин` + (s ? ` ${s} с` : '') : `${s} с`;
+  }
+  function waitTime(seconds) {
+    const n = Math.max(0, Math.ceil(seconds));
+    return [Math.floor(n / hour), Math.floor(n / 60) % 60, n % 60]
+      .map(value => String(value).padStart(2, '0')).join(':');
+  }
+  // Семя, стоимость, 24 часа активного роста для всех видов.
+  const types = [
+    ['Эхеверия', 90],
+    ['Опунция', 110],
+    ['Алоэ', 130],
+    ['Хавортия', 170],
+    ['Крассула', 200],
+    ['Монстера', 250],
+    ['Фикус', 160],
+    ['Сансевиерия', 150],
+    ['Калатея', 230],
+    ['Пилея', 140],
+    ['Фиалка', 120],
+    ['Ромашка', 96],
+    ['Гибискус', 210],
+    ['Антуриум', 270],
+    ['Лаванда', 184],
+    ['Орхидея', 340],
+    ['Алоказия', 390],
+    ['Литопсы', 310],
+    ['Стрелиция', 500],
+    ['Оксалис', 430]
+  ].map(([name,price])=>[name,price,GROW_MS/1000]);
+  const categories = ['Суккуленты', 'Тропические', 'Цветущие', 'Экзотика'],
+    stages = ['Семя', 'Росток', 'Молодое растение', 'Взрослое растение'];
+  const rooms = [
+    ['Мой дом', 0, 5],
+    ['Застеклённый балкон', 720, 6],
+    ['Домашняя оранжерея', 1680, 7],
+    ['Зимний сад на крыше', 3150, 8]
+  ];
+  const decor = [
+    ['Дубовая полка', 264, 3],
+    ['Тканый ковёр', 336, 4],
+    ['Торшер', 408, 5],
+    ['Любимые книги', 192, 2],
+    ['Гирлянда', 456, 6],
+    ['Акварель', 312, 4],
+    ['Часы с кукушкой', 440, 6],
+    ['Зеркало-солнце', 368, 5],
+    ['Макраме', 288, 4],
+    ['Пёстрые флажки', 248, 3],
+    ['Подушка-лисёнок', 240, 3],
+    ['Шерстяной плед', 352, 5],
+    ['Корзина пряжи', 272, 4],
+    ['Вельветовый пуф', 480, 6],
+    ['Ретрорадио', 560, 7],
+    ['Чайный сервиз', 320, 4],
+    ['Медовые свечи', 216, 3],
+    ['Лунный фонарь', 520, 7]
+  ];
+  const pots = [
+    ['Терракота', 0, '#e78d62', '#b35339'],
+    ['Ромашки', 220, '#fff0cc', '#d9af84'],
+    ['Пастель', 140, '#f3a5a2', '#bf666a'],
+    ['Морская керамика', 260, '#82c4b8', '#377774'],
+    ['Солнечная глина', 180, '#ffca6c', '#ce7c38'],
+    ['Голубая роспись', 320, '#c1d9e7', '#6487ac']
+  ];
+  const CAT = decor.length;
+  const sections = ['Всё','Стены','Свет','Текстиль','Детали'];
+  const sectionId = [1,3,2,4,2,1,1,1,1,4,3,3,4,3,4,4,2,2];
+  const maxComfortBonus = 100;
+  const key = 'quiet-house-v2',
+    repeat = (n, f) => Array.from({
+      length: n
+    }, (_, i) => f(i)).join(''),
+    zeros = n => Array(n).fill(0),
+    waterCapacity = 5;
+  const upgrades = [
+    { name: 'Доход от полива', step: 20, prices: [120, 240, 420, 660, 960] },
+    { name: 'Фитолампа', step: 5, prices: [150, 300, 500, 750, 1050] }
+  ];
+
+  function plant(id, g = 0, pot = 0, w = 0) {
+    return {
+      id,
+      g,
+      pot,
+      w,
+      due: zeros(4),
+      clean: 0
+    }
+  }
+
+  function newWeather(now,previous){
+    const mode=previous==null?Math.floor(Math.random()*4):(previous+1+Math.floor(Math.random()*3))%4;
+    return {mode,next:now+900000+Math.floor(Math.random()*900001)};
+  }
+  function fresh() {
+    let s = {
+      v: 1,
+      at: Date.now(),
+      money: 100,
+      level: 0,
+      water: waterCapacity,
+      food: 4,
+      sound: true,
+      firstPlant: true,
+      loc: 0,
+      seeds: zeros(20),
+      pots: zeros(6),
+      seen: zeros(20),
+      gifts: [],
+      weather:newWeather(Date.now()),
+      rooms: rooms.map((r, i) => ({
+        open: !i,
+        slots: Array(r[2]).fill(null),
+        lamp: 0,
+        items: zeros(decor.length),
+        places: Array.from({length:r[2]}, (_,j)=>j),
+        layout: zeros(decor.length+1),
+        empty: zeros(r[2])
+      }))
+    };
+    return s
+  }
+  const stage = p => p.g >= 1 ? 3 : p.g >= .42 ? 2 : (p.starter || p.g >= .14) ? 1 : 0,
+    cozy = s => s.rooms.reduce((n, r) => n + r.items.reduce((k, v, i) =>
+      k + (v && r.layout[i]>=0 ? decor[i][2] : 0), 0), 0);
+
+  // Все проценты считаются от базы. Доли монеты сразу идут на счёт.
+  const coinFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2}),
+    amount = n => coinFormat.format(n),
+    rounded = n => Math.round(n * 100) / 100,
+    comfort = s => Math.min(cozy(s), maxComfortBonus);
+  function reward(s, t) {
+    const bonus = comfort(s) + s.rooms[s.loc].lamp * upgrades[1].step
+      + (t === 0 ? s.level * upgrades[0].step : 0);
+    return policy[t].coins * (100 + bonus) / 100;
+  }
+  function left(p, t, now = Date.now()) {
+    return Math.max(0, (p.due[t] - now) / 1000);
+  }
+  function perform(s, r, p, t, now) {
+    const wait = left(p,t,now);
+    if (wait > 0) return {coins:0, reason:'time', wait};
+    if (t === 0 && s.water < 1) return {coins:0, reason:'water'};
+    if (t === 2 && s.food < 1) return {coins:0, reason:'food'};
+    const coins = reward(s,t);
+    if (t === 0) {
+      p.w = 100;
+      s.water--;
+    } else if (t === 2) s.food--;
+    else if (t === 3) p.clean = 60;
+    p.due[t] = now + policy[t].hours * HOUR_MS;
+    s.money = rounded(s.money + coins);
+    return {coins};
+  }
+
+  // Общая часть трёх интервалов ухода, только с прошлого обновления.
+  // Даже при долгом отсутствии учитывается начало, а не конец пропуска.
+  function activeTime(p, from, until) {
+    let start = from, end = until;
+    for (const t of required) {
+      start = Math.max(start, p.due[t] - policy[t].hours * HOUR_MS);
+      end = Math.min(end, p.due[t]);
+    }
+    return Math.max(0, end - start);
+  }
+  function advance(s, now) {
+    if (now <= s.at) return;
+    const dt = (now - s.at) / 1000;
+    s.water = Math.min(waterCapacity, s.water + dt / 12);
+    for (const r of s.rooms) if (r.open) for (const p of r.slots) if (p) {
+      const before=Math.round(p.g*GROW_MS), grown=before+activeTime(p,s.at,now);
+      // Только пересечение порога внутри подтверждённого времени ухода.
+      const end=Math.min(now,...required.map(t=>p.due[t]));
+      const first=Math.round(.14*GROW_MS);
+      if(!p.starter && !p.peeked && before<first && grown>=first) p.sprout??=end-(grown-first);
+      if(before<GROW_MS && grown>=GROW_MS) p.mature??=end-(grown-GROW_MS);
+      p.g = Math.min(1, grown / GROW_MS);
+      if (p.g === 1) s.seen[p.id] = 1;
+      p.w = Math.min(100, 100 * left(p,0,now) / (policy[0].hours * hour));
+      p.clean = Math.max(0,p.clean - dt);
+    }
+    s.at = now;
+  }
+  // UI
+  const svg = (body, view = '0 0 64 64', attrs = '') =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" ${attrs} aria-hidden="true">${body}</svg>`,
+    P = (d, f = 'none', s = 'none', w = 1, a = '') =>
+    `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" ${a}/>`,
+    E = (x, y, r, h, f, s = 'none', w = 1) =>
+    `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,
+    R = (x, y, w, h, r, f, s = 'none', sw = 1) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${sw}"/>`,
+    G = (body, x = 0, y = 0, a = 0, k = 1, l = k) =>
+    `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k} ${l})">${body}</g>`,
+    L = (d, s, w = 2) => P(d, 'none', s, w),
+    op = (s, v) => `<g opacity="${v}">${s}</g>`,
+    U = id => `url(#${id})`,
+    grad = (id, colors, h = false) =>
+    `<linearGradient id="${id}" x2="${h?1:0}" y2="${h?0:1}">${colors.split(' ').map((c,i,a)=>`<stop offset="${i/(a.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const ink = '#744730',
+    cream = '#fff4d7',
+    green = '#315944',
+    leafEdge = '#315a40',
+    gold = '#ecaa43';
+
+  function defs() {
+    return svg('<defs>' + pots.map((p, i) => grad('pot' + i, p[2] + ' ' + p[2] + ' ' + p[3], true)).join('') + [
+        '#aacf66 #4e985d #286453', '#74b67d #388260 #194e40', '#b5d970 #68964b #41643e',
+        '#91c9ac #4f9885 #37635e', '#ef9ba6 #b64c6b #773959', '#a9bd63 #91ac50 #427450',
+        '#fbbeaf #ef806a #b34a41'
+      ].map((c, i) => grad('leaf' + i, c)).join('') + grad('overcast','#97adbf #d4dfdf #f5eace')+grad('dusk','#876ca2 #ee967a #ffdc92')+grad('sky0', '#6bbfda #cff0df #fff0b8') + grad('plaster','#e4ac73 #ffdfac #fff1c8 #f6cf93') + grad('velvet','#91ccae #63a393 #437d72') + grad('sunbeam','#fffddf77 #fff6b81a') + grad('sky1',
+        '#f4ac9f #ffcfaa #fbe2b1') + grad('sky2', '#8ec4b5 #dceaba #faeba5') + grad('sky3',
+        '#6979a0 #c6cbe2 #fdd4bb') + grad('wood', '#de9661 #ffda95 #eab079') + grad('front',
+        '#b66c43 #df9660 #ac603b') + grad('drape', '#cd704a #ffbe88 #ffe0af #f6a56c #d77751', true) + grad(
+        'light', '#fff8ce #ffe9a8') +
+      `<radialGradient id="glow"><stop stop-color="#fffdea"/><stop offset="1" stop-color="#ffeb92" stop-opacity="0"/></radialGradient></defs>`,
+      '0 0 1 1', 'style="position:absolute;width:0;height:0"')
+  }
+
+  function flower(x, y, k, col = '#fff6cd', n = 7) {
+    return G(repeat(n, i => G(E(0, -10, 6, 10, col, '#7e382b50', 1.2) + L('M0 -5L0 -12', '#ffffff66', 1.4), 0, 0,
+      i * 360 / n)) + E(0, 0, 6, 6, '#f8aa36', '#b36a31', 1.3) + E(-1, -2, 3, 2, '#ffe87e'), x, y, 0, k)
+  }
+
+  function potArt(i) {
+    let [, cost, c, d] = pots[i], edge = ['#994628', '#976444', '#9c5356', '#345c59', '#a36533', '#4c6284'][i],
+      path = ['M-59 2L-46 69Q-45 84 0 84T46 69L59 2Z', 'M-64 0L-61 51Q-59 84 -26 85H26Q59 84 61 51L64 0Z',
+        'M-56 2C-80 42 -60 81 -25 83H25C60 81 80 42 56 2Z', 'M-54 1L-51 64Q-51 83 0 83T51 64L54 1Z',
+        'M-48 0Q-84 47 -43 76Q0 90 43 76Q84 47 48 0Z', 'M-58 0Q-73 38 -51 72Q0 95 51 72Q73 38 58 0Z'
+      ][i], w = [64, 64, 59, 56, 52, 60][i];
+    return E(2, 81, 75, 11, '#82392236') + E(0, 79, 61, 9, '#80321848') + P(path, U('pot' + i), edge, 2.4) + L(
+      'M-42 23Q-44 39 -39 53', '#ffffff42', 6) + [L('M-47 63Q0 74 47 63', '#ffb77d', 3), repeat(3, j => flower(
+      (j - 1) * 40, 42 - Math.abs(j - 1) * 7, j === 1 ? .93 : .54, '#fffdf1', 8)) + L(
+      'M-20 23l-5 -6M20 23l5 -6M-18 59l-5 5M18 59l5 5', '#9a9f60', 3), repeat(2, j => L(
+      `M-61 ${31+j*12}q10 16 20 1t20 1t20 1t20 -1t20 -1t20 -2`, '#ffe1cb', 4)), repeat(9, j => L(
+      `M${j*11-44} 18l${(4-j)*.9} 44`, '#24565c59', 3)) + L('M-49 66Q0 76 49 66', '#abddd0', 3), repeat(5,
+      j => E(j * 22 - 44, 40, 5, 6, cream)), repeat(5, j => G(P('M0 -15L10 0L0 15L-10 0Z', cream) + E(0, 0,
+      4, 5, '#4e7099'), j * 23 - 46, 41))][i] + (i === 0 ? P('M-65 -1V13Q-65 21 0 21T65 13V-1', U('pot0'),
+      edge, 2.5) + L('M-60 12Q-28 18 2 16', '#ffba83', 3) : '') + E(0, 0, w, 11, c, edge, 2.3) + E(0, 0, w - 6,
+      7, '#67412e') + repeat(9, j => E((j - 4) * 10, Math.cos(j * 7) * 3, 2.8, 1.8, j % 2 ? '#aa734c' :
+      '#422e28'))
+  }
+
+  function leaf(x, y, a, k, c = 0, t = 0, width = 1) {
+    let path = ['M0 0C-42 -15 -31 -66 0 -98C23 -73 47 -28 0 0Z', 'M0 0C-57 -21 -52 -90 0 -98C47 -93 58 -24 0 0Z',
+      'M0 0Q-30 -30 0 -110Q29 -38 0 0Z', 'M0 0C-52 8 -57 -52 0 -91C51 -59 56 9 0 0Z'
+    ][t];
+    return G(P(path, U('leaf' + c), leafEdge, 1.8) + P('M0 0Q-9 -34 0 -91Q7 -42 0 0', '#efffab69') + (t === 2 ?
+      '' : repeat(3, j => L(`M0 ${-19-j*17}q${-12+j} -15 ${-20+j} -16 M0 ${-23-j*17}q10 -13 19 -16`,
+        '#ecf6ab70', 1.6))), x, y, a, k * width, k)
+  }
+
+  function splitLeaf(x, y, a, k, c) {
+    const half =
+      'M0 0C-25 16 -54 0 -49 -29Q-42 -24 -20 -21Q-42 -32 -49 -42L-46 -57Q-36 -50 -15 -45Q-34 -58 -41 -68L-32 -81Q-22 -70 -10 -67L-23 -89Q-13 -98 0 -104';
+    return G(P(half +
+        ' C13 -98 23 -89 23 -89L10 -67Q22 -70 32 -81L41 -68Q34 -58 15 -45Q36 -50 46 -57L49 -42Q42 -32 20 -21Q42 -24 49 -29C54 0 25 16 0 0Z',
+        U('leaf' + c), leafEdge, 2) + P('M0 0Q-6 -54 0 -100Q6 -50 0 0', '#b1d87f') + repeat(3, j => L(
+        `M-35 ${-13-j*22}Q-12 ${-9-j*22} 0 ${-3-j*22}Q21 ${-14-j*22} 33 ${-14-j*22}`, '#d7ed9f77', 2)), x, y,
+      a, k)
+  }
+  const stem = (x, y, bend = 0) => L(`M0 3Q${x*.3+bend} ${y*.62} ${x} ${y}`, '#35583c', 5) + L(
+    `M-1 2Q${x*.3+bend-1} ${y*.62} ${x-1} ${y}`, '#96b65d', 2);
+
+  function foliage(id, young) {
+    let a = '',
+      b = '';
+    const fan = (n, f) => repeat(n, j => f(j, j - (n - 1) / 2));
+    if (id === 1) {
+      const pad = (x, y, a, k) => G(E(0, 0, 33, 49, U('leaf2'), leafEdge, 2.4) + L('M-24 -14Q-21 -31 -9 -39',
+        '#deec8c', 4) + repeat(13, j => G(L('M-2 -3L0 0L3 -3', '#f9e39c', 1.8) + E(0, 1, 1.8, 2, '#58713c'),
+        (j % 3 - 1) * 17 + 4 * (j % 2) - 2, Math.floor(j / 3) * 17 - 30)), x, y, a, k);
+      return pad(-46, -97, -38, .86) + pad(28, -144, 23, .81) + pad(50, -64, 38, .85) + pad(-5, -52, -7, 1.16) +
+        (young ? '' : flower(-62, -135, .93, '#ff856f') + flower(43, -180, 1.05, '#ff697d') + flower(20, -178,
+          .59, '#ffbaa1'))
+    }
+    if (id === 5 || id === 16) {
+      let arr = [
+        [-18, -106, -12, 1.02, 0],
+        [35, -87, 26, 1, 1],
+        [-45, -59, -49, .84, 0],
+        [48, -35, 63, .68, 2],
+        [-8, -42, 8, .91, 1]
+      ];
+      for (let [x, y, t, k, c] of arr.slice(0, young ? 3 : 5)) {
+        a += stem(x, y, x * .6);
+        b += (id === 5 ? splitLeaf(x, y, t, k, c) : leaf(x, y, t, k, 1, 3) + G(L(
+          'M0 0L0 -87M0 -10l-31 -26M0 -31l29 -23M0 -44l-22 -20', '#dce9be', 4), x, y, t, k))
+      }
+      return a + b
+    }
+    if (id === 7) return [
+      [-26, -16, .84],
+      [13, 13, 1],
+      [-6, -4, 1.13],
+      [29, 23, .68],
+      [-29, -34, .58],
+      [7, 4, .72],
+      [-9, -15, .5]
+    ].map(([x, t, k], i) => G(P('M-12 0C-36 -86 2 -137 0 -203C41 -136 8 -75 13 0Z', '#e7d36e', '#42613e',
+      2.2) + P('M-8 0C-28 -83 3 -139 2 -188C30 -129 4 -78 9 0Z', U('leaf' + (i % 2))) + repeat(11, j =>
+      L(`M${Math.sin(j*.5)*7-9} ${-20-j*13}l9 3 10 -5`, '#d3e99375', 4)), x, 0, t, k)).join('');
+    if ([0, 2, 3].includes(id)) return repeat(3, l => fan(7 - l * 2, (j, v) => leaf(v * 6, -l * 3, v * (27 + l *
+        5) + l * 4, (id === 0 ? .85 : 1.55) * (1 - l * .26 - Math.abs(v) * .06), id === 0 ? [3, 0, 3][
+      l] : id === 2 ? 0 : 1, id === 0 ? 1 : 2, id === 0 ? .75 : .62) + (id === 3 ? G(repeat(6, q => L(
+      `M-7 ${-12-q*10}h14`, cream, 2.5)), v * 6, -l * 3, v * (27 + l * 5) + l * 4, 1.55 * (1 - l *
+      .26 - Math.abs(v) * .06)) : '')));
+    if (id === 17) return fan(3, (j, v) => G(repeat(2, i => G(E(0, 0, 19, 32, U('leaf' + (j === 1 ? 4 : 3)),
+        green, 2) + E(0, -19, 16, 11, '#ffecc667') + repeat(5, h => E(h * 4 - 8, -20 + Math.sin(h) * 4,
+        2, 2, '#70524077')), i * 29 - 14, 0, i ? 13 : -13)), v * 48, -23 + Math.abs(v) * 8, v * 23, v ?
+      .77 : 1.1)) + flower(0, -60, 1.1);
+    if ([4, 6, 8, 9, 19].includes(id)) {
+      let n = id === 19 ? 13 : 9;
+      for (let j = 0; j < n; j++) {
+        let v = j % 2 ? 1 : -1,
+          x = v * (j === 0 ? 2 : 24 + Math.sin(j * 4) * 19),
+          y = -145 + j * 13,
+          t = v * (j ? 47 + j * 5 : 8),
+          k = .8 - j * .021;
+        if (id === 4) y *= .78;
+        a += stem(x, y, v * 22);
+        b += id === 9 ? G(E(0, 0, 36, 35, U('leaf0'), green, 2) + repeat(8, h => G(L('M0 0L0 -28', '#e0e99580'),
+          0, 0, h * 45)) + E(0, 0, 4, 4, '#e5e9a1'), x * 1.35, y) : id === 19 ? G(repeat(3, h => G(P(
+            'M0 0L-29 -31Q-25 -45 0 -32Q29 -44 29 -31Z', h === 1 ? '#a46294' : '#824d77', '#673354', 2) +
+          L('M0 0V-30', '#d38bab'), 0, 0, h * 120)), x, y, j * 31, .87) : leaf(x, y, t, k, id === 4 ? 2 :
+          id === 6 ? 1 : 0, id === 4 ? 1 : 0) + (id === 8 ? G(repeat(5, h => L(`M-17 ${-30-h*11}l17 11 17 -11`,
+          '#354f42', 5)), x, y, t, k) : '')
+      }
+      return a + b
+    }
+    let lavender = id === 14;
+    a = fan(9, (j, v) => leaf(v * 6, 1, v * 22, lavender ? .64 : id === 18 ? 1.64 : 1 - Math.abs(v) * .07, [1, 0,
+      2
+    ][j % 3], lavender ? 2 : id === 13 ? 3 : 1, .82));
+    if (young) return a;
+    let flowers = [
+      [0, -149],
+      [-46, -116],
+      [44, -123],
+      [-16, -87],
+      [69, -79],
+      [-67, -76],
+      [21, -62]
+    ];
+    if (lavender) flowers = Array.from({
+      length: 13
+    }, (_, j) => [(j - 6) * 11, -125 + 27 * Math.sin(j * 5)]);
+    if (id === 15) flowers = [
+      [-45, -135],
+      [-38, -182],
+      [4, -202],
+      [45, -180],
+      [61, -141]
+    ];
+    flowers.slice(0, id === 18 ? 2 : id === 13 ? 4 : 20).forEach(([x, y], j) => {
+      a += stem(x, y, id === 15 ? -25 : 0);
+      let k = 1.38 - j * .053;
+      b += lavender ? G(repeat(7, q => E((q % 2 ? 1 : -1) * 4, -q * 5, 5, 7, q % 2 ? '#8767bc' : '#b19cd9',
+        '#695297')), x, y, x * .4) : id === 18 ? G(P('M-40 0Q-9 -3 32 -57L20 -6L70 -19L33 3Z', '#f69334',
+        '#bb5227', 2) + P('M-46 -12Q-3 28 51 -13Z', '#67649d'), x, y, x * .65) : id === 13 ? G(P(
+        'M0 0C-57 -36 -19 -58 0 -36C22 -58 54 -31 0 0', U('leaf6'), '#b43d43', 2) + L('M0 -19L3 -46',
+        '#ffda68', 6), x, y, x * .5, k) : flower(x, y, k, id === 10 ? ['#a27ad5', '#bd97ee', '#9668be'][j %
+        3
+      ] : id === 11 ? '#fffced' : id === 12 ? '#ff7765' : '#ffd9ee', id === 11 ? 12 : 5) + (id === 12 ? L(
+        `M${x} ${y}l14 -19`, gold, 3) + E(x + 14, y - 19, 4, 4, gold) : '')
+    });
+    return a + b
+  }
+
+  function firstLeaf(){
+      const blade=P('M0 0C-27 -30 -15 -63 33 -78C44 -35 36 -9 0 0Z','#94cf80','#30634b',4)+
+        P('M0 -3Q5 -30 32 -74Q33 -18 0 -3','#5ca97b')+L('M0 -2Q5 -35 25 -63M8 -32L21 -39','#deef99',3)+
+        L('M-9 -34Q-8 -49 5 -56','#ecfcb6',5);
+    return `<g class="shoot">${blade}<g class="glints">${spark(-32,-58,11)+spark(47,-38,8)}</g></g>`;
+  }
+  function specimen(p) {
+    let t = stage(p),
+      art = t === 0 ? G(E(0, -5, 9, 5, '#ecb366', ink, 2) + L('M-5 -8l9 4', cream), 0, 0, -18) : t === 1 ? (p.starter ?
+        stem(1,-37) + leaf(0,-35,31,.89,0,3) + leaf(0,-29,-52,.82,1,3) + leaf(1,-10,62,.59,2,3) :
+        stem(1, -29) + leaf(0, -23, -56, .42, 2) + leaf(0, -23, 54, .36)) : G(foliage(p.id, t === 2), 0, 1, 0, t ===
+        2 ? (.52 + p.g * .31) : 1);
+    if(t===0 && p.id===0 && p.peeked) art=firstLeaf();
+    return potArt(p.pot) + `<g class="sway">${art}</g>` + (p.clean > 0 ? spark(-54, -75, 10) + spark(34, -42,
+      8) : '')
+  }
+
+  function spark(x, y, k) {
+    return G(P('M0 -1Q.1 -.1 .78 0Q.1 .1 0 1Q-.1 .1 -.78 0Q-.1 -.1 0 -1', '#fffadc'), x, y, 0, k)
+  }
+
+  function cloud(x, y, k) {
+    return G(P(
+      'M-112 0Q-112 -14 -79 -15Q-69 -40 -46 -32C-30 -84 32 -77 43 -33Q76 -43 83 -18Q129 -16 123 -2Q35 7 -112 0',
+      '#fffbed') + L('M-53 11H85M-121 13H-77', '#fff9ec', 4), x, y, 0, k)
+  }
+
+  function house(x, y, k, t) {
+    return G(R(-48, 0, 96, 98, 2, t % 2 ? '#f4cb98' : '#ffe6b7') + R(22, -33, 12, 30, 1, '#c67a59') + P(
+        'M-58 6L-25 -26H35L57 6Z', t % 3 ? '#d98662' : '#799899') + P('M-48 5L-24 -22L0 5V98H-48Z',
+      '#fff0c8') + repeat(6, i => R(i % 3 * 31 - 37, 16 + Math.floor(i / 3) * 40, 15, 23, 3, '#9b9990', cream,
+        3)) + E(-24, -3, 6, 6, '#ac9984'), x, y, 0, k)
+  }
+
+  function trail(x, y, n, k = 1) {
+    return G(L(`M0 0q15 ${n*7} -3 ${n*16}`, '#58713c', 3) + repeat(n, i => G(P(
+        'M0 0C-34 2 -17 22 0 34C20 24 31 0 0 0', U('leaf' + [2, 0, 5, 1][i % 4]), '#49603c', 1.5) + L(
+        'M0 0Q-2 12 0 27', '#cbdd79'), 5 * Math.sin(i * 3 / n), i * 16, (i % 2 ? 54 : -56) + Math.cos(i) *
+      20, 1.3 - i * .55 / n)), x, y, 0, k)
+  }
+
+  function newProp(i) {
+    const pine='#468074', rust='#c56040', honey='#ffc759', clay='#ec9562', wool='#ffefc6', rose='#c27475';
+    const edge=(d,c,w=3)=>P(d,c,ink,w);
+    const planks=(x,y,n)=>repeat(n,j=>L(`M${x+j*9} ${y}v14`,ink,1.8));
+    switch(i) {
+      case 6: { // Часы с кукушкой
+        const dial=E(0,0,34,34,honey,ink,3)+E(0,0,28,28,wool,ink,2)+
+          repeat(12,j=>G(L('M0 -21V-24',ink,j%3?2:4),0,0,j*30))+
+          L('M-13 -10L0 0L13 -16',green,4)+E(0,0,4,4,rust,ink,1.5);
+        return L('M-21 39V71M21 39V80M0 37V68',ink,3)+E(-21,72,5,11,clay,ink,2)+
+          E(21,80,5,11,clay,ink,2)+E(0,70,12,12,honey,ink,3)+
+          edge('M-46 -41L0 -80L46 -41V43L0 56L-46 43Z','#a85b37')+
+          edge('M-56 -33L0 -87L56 -33L48 -26L0 -68L-48 -26Z',pine,4)+
+          R(-11,-57,22,18,8,ink)+E(1,-47,7,6,honey)+P('M7 -47l8 3 -8 2Z',clay)+E(4,-49,1.6,1.6,ink)+
+          G(dial,0,4)+flower(-34,33,.44)+flower(34,33,.44);
+      }
+      case 7: // Латунное зеркало
+        return repeat(16,j=>G(edge('M-6 -46Q-9 -63 0 -81Q10 -63 6 -46Z',j%2?honey:'#ef9f47',2.4),0,0,j*22.5))+
+          E(0,0,53,53,honey,ink,4)+E(0,0,44,44,'#99c9cf',ink,3)+
+          P('M-41 4L-6 -42Q6 -43 13 -39L-32 26Q-41 15 -41 4M-24 34L22 -35L29 -30L-14 40Z','#ecfcfcaa')+
+          L('M12 37Q29 33 37 15',cream,4)+spark(25,-12,13);
+      case 8: // Макраме
+        return L('M-56 -53L0 -88L56 -53',ink,3)+R(-70,-57,140,11,5,clay,ink,3)+
+          repeat(13,j=>{let m=Math.abs(j-6),y=77-m*7;return G(L(`M0 -46V${y}`,ink,7)+L(`M0 -46V${y}`,wool,5)+E(0,y-3,4,6,m%2?pine:rust,ink,1.4),10*(j-6),0)})+
+          repeat(4,j=>G(L('M-58 -40L0 0L58 -40',ink,8)+L('M-58 -40L0 0L58 -40',[wool,clay,pine,wool][j],5),0,j*17))+
+          E(0,3,13,13,honey,ink,3)+L('M0 17V51',cream,3);
+      case 9: // Праздничные флажки
+        return L('M-270 -60Q0 68 270 -60',ink,4)+repeat(10,j=>{
+          const x=j*54-243;
+          return G(edge('M-23 0H23L0 54Z',[pine,honey,rust,'#f8deb3',rose][j%5],2.7)+
+            (j%2?E(0,15,7,7,cream):L('M-13 12H13M-10 21H10',wool,4)),x,4-64*(x/270)**2,-x/11)
+        });
+      case 10: // Подушка с лисьей мордочкой
+        return E(0,42,61,11,'#82392238')+edge('M-56 -23L-62 -59Q-32 -54 -22 -39Q0 -46 22 -39Q32 -54 62 -59L56 -23Q80 47 0 49Q-80 47 -56 -23Z','#ed8847',4)+
+          edge('M-52 -46L-32 -37L-48 -23ZM52 -46L32 -37L48 -23Z','#ffb19b',2)+
+          P('M-58 0Q-26 -8 0 17Q26 -8 58 0Q61 44 0 45Q-61 44 -58 0',cream)+
+          L('M-36 3q8 11 15 0M21 3q8 11 15 0M-8 22Q0 32 8 22',ink,3.8)+E(0,17,7,5,ink)+E(-34,16,6,3,'#ec9372')+E(34,16,6,3,'#ec9372');
+      case 11: // Плед
+        return edge('M-43 -67Q-24 -83 19 -72Q37 -69 44 -47L52 58Q5 70 -42 56Z',pine,4)+
+          repeat(7,j=>L(`M${-38+j*12} -58l7 115`,'#fff2bb5e',4))+
+          repeat(5,j=>L(`M-40 ${j*23-41}q40 8 82 0`,'#ffc177ad',5))+
+          repeat(8,j=>L(`M${j*12-39} ${59+6*Math.sin(j*.45)}l3 13`,wool,5))+
+          edge('M-45 -65Q0 -83 35 -66L42 -38Q-9 -29 -47 -40Z','#88ac8f')+L('M-39 -49Q-6 -39 35 -47',cream,4);
+      case 12: { // Рукоделие
+        const ball=(x,y,c,a)=>G(E(0,0,26,26,c,ink,3)+repeat(4,j=>G(L('M-19 -13Q2 -6 15 19','#fff1c98a',3),0,0,j*19)),x,y,a);
+        return L('M-13 -20L-45 -78M17 -26L47 -67',ink,5)+E(-45,-78,5,5,honey,ink,2)+E(47,-67,5,5,honey,ink,2)+
+          ball(-24,-25,rose,26)+ball(6,-42,pine,-60)+ball(33,-21,honey,60)+
+          edge('M-63 -16H63L47 36Q0 51 -47 36Z','#d79448',4)+R(-68,-24,136,18,8,'#ffcb71',ink,3)+
+          repeat(4,j=>L(`M-47 ${j*10-1}Q0 ${j*10+12} 47 ${j*10-1}`,'#9b562b',3))+
+          repeat(8,j=>L(`M${-49+j*14} -3l${7-2*j} 38`,'#ffd484',4))+L('M8 -24C41 2 -13 21 3 39Q8 48 28 44',rose,5);
+      }
+      case 13: // Пуф на ножках
+        return E(0,54,76,11,'#763b212b')+R(-54,28,14,30,4,clay,ink,3)+R(40,28,14,30,4,clay,ink,3)+
+          R(-70,-18,140,62,20,'#b36352',ink,4)+repeat(9,j=>L(`M${j*15-60} 3v26`,'#de8565',6))+
+          E(0,-11,72,30,'#f3a185',ink,4)+E(0,-11,64,23,'none','#ffcb96',3)+repeat(5,j=>E(j*18-36,j%2?-6:-15,4,3,'#a85b50'));
+      case 14: // Радиоприёмник
+        return L('M18 -38L56 -84',ink,4)+E(56,-84,5,5,honey,ink,2)+R(-33,-58,66,34,8,'none',ink,8)+
+          R(-78,-46,156,94,13,pine,ink,4)+R(-70,-38,140,78,10,'#bfe0bf',ink,2)+
+          E(-30,1,33,33,'#955f41',ink,3)+repeat(7,j=>{let w=26-Math.abs(j-3)**2*1.6;return L(`M${-30-w} ${j*7-20}h${2*w}`,wool,3)})+
+          R(12,-26,49,22,3,cream,ink,2)+planks(18,-22,5)+L('M41 -24v18',rust,4)+
+          repeat(2,j=>E(23+27*j,17,10,10,honey,ink,3)+L(`M${24+j*27} 15l3 -4`,ink,3));
+      case 15: // Чайник и две чашки
+        return E(0,36,89,13,'#c27b47',ink,3)+edge('M-27 21Q-51 9 -55 -13L-44 -15Q-38 -5 -21 -7Z',cream)+
+          E(34,-1,19,23,'none',ink,10)+E(34,-1,19,23,'none',wool,5)+E(0,2,37,35,cream,ink,3)+
+          E(0,-36,8,9,pine,ink,3)+R(-27,-31,54,12,6,pine,ink,3)+flower(-3,6,.86,clay,6)+
+          repeat(2,j=>G(edge('M-20 1Q-18 25 0 25Q18 25 20 1Z',pine)+E(0,0,20,6,wool,ink,2)+E(0,0,16,3,'#ae6834'),j?56:-56,12));
+      case 16: // Свечи
+        return E(0,48,70,11,'#d7984f',ink,3)+[-38,0,36].map((x,j)=>{
+          let y=[-7,-39,3][j];return E(x,y-18,55,49,U('glow'))+edge(`M${x} ${y-45}q-25 34 0 34q21 -5 0 -34`,honey,2)+
+            L(`M${x} ${y-12}v16`,ink,3)+R(x-17,y,34,48-y,6,['#ffd581',wool,'#eda46a'][j],ink,3)+E(x,y+3,17,5,cream,ink,2)+
+            L(`M${x-10} ${y+6}v12`,cream,4)
+        }).join('');
+      case 17: // Подвесной светильник
+        return E(0,15,99,106,U('glow'))+L('M0 -106V-66',ink,4)+E(0,-51,14,17,'none',ink,4)+
+          edge('M-42 -26H42L34 50H-34Z','#ffdd80',4)+edge('M-50 -26L-14 -53H14L50 -26Z',pine,4)+
+          L('M-32 -18L-26 39M32 -18L26 39',cream,5)+P('M7 -16A23 23 0 1 0 24 22Q-7 25 7 -16',rust)+spark(14,0,10)+
+          R(-43,47,86,13,5,pine,ink,3)+L('M0 60V80',ink,4)+edge('M0 73L-10 95H10Z',rust,2);
+    }
+  }
+
+  function prop(i) {
+    if (i>=6) return newProp(i);
+    return [R(-87, 0, 174, 13, 3, '#c4814d', ink, 3) + P('M-70 13V38L-43 13M70 13V38L43 13', '#a76741', ink, 2) +
+      E(0, -28, 20, 28, '#88a698', ink, 2) + R(-13, -64, 26, 17, 5, '#8ebcad', ink, 2) + E(-38, -13, 13, 13,
+        '#ed906e', ink, 2), R(-120, -40, 240, 80, 10, '#c66445', ink, 3) + R(-107, -32, 214, 64, 5, 'none',
+        '#ffd68a', 4) + repeat(5, j => G(P('M-19 0L0 -23L19 0L0 23Z', '#ffde98') + E(0, 0, 8, 9, '#7f9272'), (
+        j - 2) * 40, 0)) + repeat(12, j => L(`M-119 ${j*6-34}h-11 M119 ${j*6-34}h11`, cream, 4)), E(0, -243,
+        140, 130, U('glow')) + E(0, 0, 37, 8, '#976443', ink, 3) + R(-5, -233, 10, 233, 3, '#b67a46', ink, 3) +
+      P('M-38 -300H38L65 -217Q0 -205 -65 -217Z', '#ffdf88', ink, 3) + repeat(7, j => L(
+        `M${j*11-33} -296L${j*18-54} -218`, '#eeb05b', 4)) + L('M35 -211v43', ink, 2) + E(35, -168, 5, 6,
+      gold), repeat(4, j => G(R(-45, -17, 90, 18, 4, ['#477974', '#cb6047', '#e7af46', '#8e786f'][j], ink, 2) +
+        R(-40, -13, 73, 9, 2, cream) + L('M36 -12v8', cream), j % 2 * 9, -j * 18, j === 3 ? -6 : 0)), L(
+        'M-300 0Q0 187 300 0', ink, 3) + repeat(11, j => G('<g class="bulbGlow">'+E(0,22,56,56,U('glow'))+'</g>'+ R(-5, 0, 10, 16, 2,
+        ink) + E(0, 22, 10, 13, '#fff9a6', '#ecaa44', 2), -270 + j * 54, 93.5 * (1 - ((j - 5) * .18) ** 2))),
+      P('M-46 -58L0 -90L46 -58', 'none', ink, 3) + R(-68, -62, 136, 124, 3, '#c88a50', ink, 4) + R(-58, -52,
+        116, 104, 1, cream) + R(-47, -42, 94, 84, 1, '#ffd7af') + E(14, -15, 17, 17, '#ec9052') + P(
+        'M-47 41V-17L47 36V41Z', '#85ab92') + P('M47 41V2L-47 40Z', '#416b59')
+    ][i]
+  }
+
+  // Координаты предметов заданы относительно разреза дома 640 × 920.
+  const spots = [[100,355,126],[100,648,156],[540,355,126],[540,648,156],
+    [320,805,128],[99,856,133],[541,856,133],[256,450,108],[384,450,108],[320,266,96]];
+  const anchors = [
+    [[116,215],[524,215],[320,460]], [[320,805],[222,823],[418,823]],
+    [[170,716],[470,716],[565,824],[75,824]], [[221,458],[419,458],[218,806],[422,806]],
+    [[320,120],[320,173],[320,350]], [[103,437],[537,437],[320,175]],
+    [[213,140],[427,140],[323,376]], [[536,424],[108,428],[320,319]],
+    [[521,239],[119,251],[322,348]], [[320,229],[320,158],[320,338]],
+    [[231,566],[407,566],[321,543]], [[480,624],[164,624],[391,645]],
+    [[167,838],[473,838],[114,701]], [[465,824],[165,824],[337,713]],
+    [[403,424],[236,427],[421,786]], [[395,780],[241,781],[316,425]],
+    [[226,779],[415,779],[333,422]], [[404,311],[236,311],[318,275]],
+    [[335,595],[248,731],[405,731]] // Котёнок хранится после всех покупок.
+  ];
+  const dScale = [.79,1.48,1.03,.82,.88,.8,.69,.72,.7,.87,.82,.76,.76,.95,.68,.67,.61,.8];
+  const anchorAdjust = [16,0,110,30,-60,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  function hills(loc) {
+    const night=loc===3;
+    return R(0,0,1440,900,0,U('sky'+loc)) + E(1145,166,135,135,U('glow')) +
+      E(1145,166,48,48,night?'#fffef9':'#fff4c2') + cloud(200,191,1.25) + cloud(1330,255,.9) +
+      cloud(428,97,.75)+cloud(936,122,.8)+
+      P('M0 428Q190 268 410 378T800 378T1210 349Q1343 272 1440 318V900H0Z',night?'#99abc8':'#a4cbb3')+
+      P('M0 476Q139 338 346 442T817 438T1200 418T1440 404V900H0Z',night?'#7789ad':'#75aa8d')+
+      repeat(14,i=>house(30+i*108,500+Math.sin(i*81)*32,1+(i%3)*.14,i))+
+      repeat(3,j=>repeat(22,i=>G(E(0,0,80,92,[['#baca7c','#9dc57a','#91b873'],['#749f65','#7da766','#8daa60'],['#64936a','#5d8a56','#4a805f']][j][i%3])+repeat(9,m=>E(Math.sin(m*34)*51,Math.cos(m*37)*55,9,6,'#ffe99f57')),i*70,602+j*76+Math.sin(i*4+j)*33)))+
+      R(0,770,1440,130,0,night?'#7b90ae':'#9db962')+repeat(120,i=>flower(i*673%1440,769+i*37%131,.25+i%4*.11,i%3?'#fff6db':'#ffb180'))+
+      repeat(31,i=>G(L('M0 0Q-6 -40 5 -72','#49784c',4)+P('M0 -17Q-28 -17 -31 -48Q-4 -46 0 -17M0 -30Q7 -58 32 -54Q28 -30 0 -30','#548658')+flower(5,-72,.85,i%3?'#fff7d6':'#ffb297',6),i*49,916,12*Math.sin(i),.5+i%5*.19))+
+      (night?op(R(0,0,1440,900,0,'#2d3972'),.3):'');
+  }
+  function kitten(){
+    return G(E(0,16,63,12,'#71342130')+E(-8,-3,50,27,'#f8bd71',ink,3)+
+      L('M-28 -24l5 14M-12 -28l4 14M2 -26l3 11','#d98548',6)+
+      P('M6 -11L4 -39L20 -29Q30 -33 42 -27L56 -37L54 -13C67 22 -6 22 6 -11Z','#ffd68b',ink,3)+
+      P('M9 -31L10 -19L17 -25M51 -30L50 -20L45 -24','#f59e81')+
+      E(30,0,17,9,cream)+L('M14 -10q5 7 11 0M36 -10q5 7 11 0M27 0q3 4 6 0',ink,2.7)+E(30,-3,3,2,'#ac5e4d')+
+      E(14,-3,4,2,'#ec9773')+E(46,-3,4,2,'#ec9773')+L('M-50 -2Q-53 25 7 12',ink,19)+
+      L('M-50 -2Q-53 25 7 12','#efab5c',14)+L('M-3 14L7 12',cream,14),335,595,-2,1.1);
+  }
+  function sofa(loc,r){
+    let c=[U('velvet'),'#ec9d78','#94b19a','#93a4c9'][loc],d=['#366e62','#c07459','#467b66','#5b6d9d'][loc];
+    let cushion=(x,y,a,color)=>G(R(-34,-34,68,68,13,color,ink,3)+R(-29,-29,58,58,10,'none','#fff2c6',2)+flower(0,0,1.16,'#fffae5',8),x,y,a);
+    return E(320,703,193,23,'#70321b36')+repeat(2,i=>R(185+i*249,651,22,55,7,'#a65c31',ink,4))+
+      R(162,496,316,171,45,c,ink,5)+R(174,507,292,125,32,'none','#fffbc462',4)+L('M320 501V611',d,3)+
+      repeat(4,i=>E(208+i*74,542,5,5,d))+R(154,598,332,81,27,d,ink,4)+
+      R(162,590,316,53,24,c,ink,4)+L('M180 635H460','#f6e8aa9c',3)+cushion(227,562,-14,'#e59268')+cushion(412,569,16,'#f5c068')+
+      repeat(2,i=>G(R(-29,0,58,100,23,c,ink,4)+E(0,15,28,21,c,ink,4)+L('M-15 9Q0 0 15 9','#ffffff73',4),162+i*316,568));
+  }
+  // Цветущие ветви проходят по внутреннему краю скатов.
+  function arbor(loc){
+    const petals=['#ffaf9e','#fff0b0','#fffaf2','#cebaff'][loc];
+    const branch=L('M0 0Q49 17 106 -7T213 -5','#365942',5)+repeat(18,i=>{
+      const x=11+i*11, y=8*Math.sin(x/35)-x*.036, angle=(i%2?54:126)+12*Math.sin(i*7);
+      return G(P('M0 0Q-16 -23 0 -36Q15 -15 0 0',i%3?'#418466':'#8cb85c','#295a46',2)+L('M0 -1V-25','#d6e895',1.6),x,y,angle,.68+.23*Math.cos(i*13));
+    })+flower(37,3,.69,petals,5)+flower(61,1,.43,'#fffada',6)+flower(126,-9,.55,petals,5)+flower(170,-12,.34);
+    return G(branch,41,187,-27)+G(branch,599,187,27,-1,1);
+  }
+  function glassRain(x,y,w,h,n){
+    return '<g class="rainGlass">'+repeat(n,i=>{
+      const px=x+(i*137+23)%w, py=y+(i*79+41)%h;
+      const bead=P('M0 -7Q-7 4 0 5Q7 4 0 -7','#cef2fb99','#547e985c',1)+L('M-1 0l-.4 2','#ffffffda',1.6);
+      return G(`<g style="animation-delay:-${i*.47}s;animation-duration:${3+i%5}s">${i%3?bead:L('M1 -10L0 3','#edffffb5',2)}</g>`,px,py,0,.54+i%4*.11);
+    })+'</g>';
+  }
+  function scene(loc,r,mini=false){
+    const night=loc===3, wall=['#ffe2ac','#ffd5af','#d8e6b5','#d8dcef'][loc], beam=['#ac603b','#a55440','#4f7d68','#596482'][loc],
+      roof=['#ce6946','#ad5953','#619383','#697797'][loc], roofDark=['#8f432f','#844038','#356552','#444b6a'][loc],
+      shape='M22 179L320 24L618 179V891H22Z', arch='M195 448V291A125 125 0 0 1 445 291V448Z';
+    let s=`<defs><clipPath id="pane${loc}${+mini}">${P(arch,'white')}</clipPath></defs>`;
+    if(mini)s+=R(0,0,640,920,0,U('sky'+loc));
+    s+=P(shape,loc===0?U('plaster'):wall,ink,6)+R(37,194,566,478,0,'#fff6ce36')+
+      repeat(17,i=>R(42+i*34,195,9,473,1,'#b85c3610'))+
+      repeat(8,i=>repeat(9,j=>G(P('M0 5Q-16 -2 -11 -9Q0 -7 0 5Q2 -9 11 -9Q14 1 0 5','#bf7c4238')+E(0,-11,3,3,'#c877343b'),61+i*72+j%2*20,220+j*48)))+
+      R(33,601,575,78,2,'#c68450',ink,3)+repeat(18,i=>R(36+i*32,605,27,64,3,'#efb875'))+
+      R(27,599,587,12,4,beam,ink,3)+R(24,667,592,16,4,beam,ink,3)+
+      R(24,682,592,205,1,'#ca8255')+repeat(5,i=>R(26,682+i*41,588,39,2,i%2?'#efb674':'#f6c580')+
+        repeat(3,j=>L(`M${j*187+60+i%2*100} ${683+i*41}v38`,'#d49156',2)))+
+      repeat(50,i=>G(L(`M0 0q14 -4 ${19+i%4*11} 0`,i%2?'#d18b5159':'#fff1c694',2),42+i*237%497,690+i*39%191))+
+      R(13,882,614,23,5,beam,ink,4)+R(10,875,620,12,5,'#ffcc7c',ink,3)+
+      repeat(2,i=>R(15+i*584,177,26,702,4,beam,ink,4)+R(20+i*584,185,7,681,2,'#fff2a642'))+
+      L('M31 178H610',beam,21)+L('M31 170H610','#edac67',5)+
+      R(491,36,64,108,3,'#bf6243',ink,4)+repeat(3,i=>L(`M493 ${56+i*24}h60m-32 0v23`,'#f19d76',3))+R(482,24,81,24,5,'#e78756',ink,4)+
+      L('M12 185L320 25L628 185',ink,42)+L('M12 185L320 25L628 185',roofDark,34)+
+      repeat(2,i=>G(repeat(10,j=>G(P('M-18 4V-17H18V4Q17 22 0 22Q-18 21 -18 4Z',j%3?roof:'#ed9661',roofDark,3)+L('M-12 -9H11','#fff1b558',4),j*34,0)),25+i*590,169,i?207:-27.4,1,i?-1:1))+
+      E(320,103,44,44,beam,ink,4)+E(320,103,35,35,U('sky'+loc),cream,4)+L('M320 68V138M285 103H355',cream,6)+
+      P(arch,cream,beam,29)+P(arch,cream,'#fff5cf',17)+
+      `<g clip-path="url(#pane${loc}${+mini})">`+R(190,159,260,300,0,U('sky'+loc))+'<g class="cloudSky">'+R(186,150,270,308,0,U('overcast'))+cloud(335,234,.9)+cloud(270,291,.8)+'</g>'+
+      '<g class="sunDisk">'+E(369,244,57,57,U('glow'))+E(369,244,30,30,'#fff6bc')+'</g>'+
+      '<g class="lateSky">'+R(186,150,270,308,0,U('dusk'))+E(294,322,60,60,U('glow'))+E(294,322,25,25,'#ffec9d')+'</g>'+
+      cloud(259,269,.47)+cloud(423,309,.42)+P('M180 362Q250 291 342 345Q410 287 464 322V460H180Z',night?'#8997b2':'#80be9e')+
+      repeat(4,i=>house(210+72*i,368+18*Math.sin(i*32),.73,i))+
+      repeat(11,i=>E(197+i*25,430+Math.cos(i)*8,28,29,i%2?'#82af65':'#a4c96c'))+
+      (night?repeat(29,i=>E(198+i*127%240,212+i*47%192,2.5,2.5,'white')):'')+
+      '<g class="rays">'+P('M215 434L368 170H415L273 444Z','#fffbda44')+'</g>'+glassRain(196,158,246,268,58)+'</g>'+L('M320 170V451M195 300H445',cream,11)+
+      R(168,448,304,23,6,beam,ink,3)+R(162,446,316,11,5,'#ffd388',ink,3)+
+      repeat(2,i=>G(P('M0 0Q-16 120 -1 138L-9 224Q12 239 34 222L17 136Q56 90 61 0Z',U('drape'),ink,3)+
+         L('M16 5Q0 90 9 132L10 218M43 6Q40 77 17 130','#fff5c28f',5)+R(-6,128,31,12,6,gold,ink,2),184+i*272,213,0,i?-1:1,1))+
+      L('M173 207H467',ink,7)+E(173,207,8,8,gold,ink,2)+E(467,207,8,8,gold,ink,2)+
+      G(trail(0,0,10)+trail(24,0,7),38,165,0,.73)+G(trail(0,0,9)+trail(25,0,7),585,163,0,.75)+
+      '<g class="rays">'+P('M207 471H310L153 872H44Z M331 471H433L280 872H175Z',night?'#cedaff33':U('sunbeam'))+'</g>'+
+      R(163,470,313,10,5,'#73341725')+arbor(loc)+
+      repeat(12,i=>E(199+i*71%237,244+i*47%232,i%3+1,i%3+1,'#fffde3bc'));
+    s+=E(320,796,246,74,'#b7623c38')+E(320,786,240,73,'#bf5b49',ink,3)+E(320,786,228,65,'#e28a66','#ffdf9a',6)+
+      E(320,786,199,50,'none','#fce0a4',3)+repeat(26,i=>G(E(0,0,7,4,'#ffdfae'),320+212*Math.cos(i*.242),786+56*Math.sin(i*.242)));
+    const placed=(i)=>{if(!r.items[i]||r.layout[i]<0)return '';let [x,y]=anchors[i][r.layout[i]];return `<g data-prop="${i}">${G(prop(i),x,y,0,dScale[i])}</g>`};
+    if(loc>0){
+      // Боковое остекление балкона, оранжереи и зимнего сада.
+      for(const x of [49,463]){
+        s+=R(x,207,128,387,loc===2?54:7,U('sky'+loc),beam,8);
+        if(loc===1||night){
+          for(let j=0;j<3;j++){
+            const y=390+Math.cos(j*16+x)*53;
+            s+=R(x+3+j*41,y,39,580-y,1,night?'#727ea2':'#cd8066');
+            s+=repeat(10,n=>R(x+10+j*41+n%2*17,y+12+Math.floor(n/2)*23,9,13,2,'#ffe7ae'));
+          }
+        }else s+=G(trail(0,0,17),x+41,208)+G(trail(0,0,21),x+88,212)+G(leaf(0,0,-13,1.3,1),x+64,580);
+        s+=glassRain(x+10,220,108,333,20);
+        s+=L(`M${x+64} 211V589M${x+2} 356h124M${x+2} 495h124`,beam,7);
+        if(night)s+=repeat(18,j=>E(x+13+j*53%105,236+j*83%294,3,3,cream));
+      }
+    }
+    s += [1,0,5,4,9,6,7,8,17].map(placed).join('') + sofa(loc,r) + [2,10,11].map(placed).join('');
+    for(let i of [0,2])s+=G(P('M-55 12V45L-24 12M55 12V45L24 12',beam,ink,3)+R(-72,0,144,16,4,beam,ink,3)+R(-76,-4,152,11,4,'#f9c27d',ink,3),spots[i][0],355);
+    for(let x of [100,540,320]){
+      const middle=x===320;
+      s+=G(E(0,63,73,11,'#82392235')+repeat(2,i=>G(R(-7,1,14,66,5,beam,ink,3),i?42:-42,0,i?-8:8))+
+        R(-66,-1,132,17,6,'#c47948',ink,3)+E(0,-2,67,13,'#ffda90',ink,3)+E(0,-3,55,8,'#e9ad64'),x,middle?808:649,0,middle?1.44:1,middle?.82:1);
+    }
+    if(r.places.includes(9))s+=L('M267 179V267H373V179',ink,3)+R(257,265,126,12,4,'#efb572',ink,3);
+    s += [3,12,13,14,15,16].map(placed).join('');
+    if(r.lamp)s+=P('M186 221H454L500 653H140Z','#fffda333')+R(177,197,286,23,9,'#5e9074',green,3)+R(186,210,268,9,4,'#fffeb9')
+      +repeat(upgrades[1].prices.length,j=>E(276+22*j,204,4,4,j<r.lamp?'#fff5a8':'#305d51'));
+    s+='<g class="lateSky">'+P(shape,'#ff913524')+op(E(330,370,270,300,U('glow')),.17)+'</g>';
+    if(mini)s+=G(kitten(),anchors[CAT][r.layout[CAT]][0]-335,anchors[CAT][r.layout[CAT]][1]-595);
+    if(night)s+=op(P(shape,'#514e9f'),.09);
+    return svg(s,'0 0 640 920','class="room" preserveAspectRatio="none"');
+  }
+
+  function icon(name) {
+    let blue = '#77c0c4',
+      dark = '#355f62',
+      pink = '#ee8065';
+    const shape = (d, c) => P(d, c, ink, 3);
+    let s = {
+      coin: E(32, 34, 26, 26, '#d58a26', '#945124', 3) + E(32, 30, 26, 25, '#ffce45', '#aa6724', 3) + E(32, 30,
+        19, 18, '#ffb935', '#e19024', 2) + L('M14 24Q22 9 37 12', '#fff6ae', 4) + P(
+        'M32 13L37 25L50 30L37 35L32 47L27 35L14 30L27 25Z', '#fff290', '#df8c2f', 2),
+      heart: shape('M32 55C20 48 -6 28 9 13Q20 2 32 17Q45 2 56 13C70 29 44 49 32 55Z', pink) + L(
+        'M13 25Q13 14 23 15', '#ffccb1', 5) + P('M15 36Q35 55 58 22Q57 36 32 52Z', '#d45849'),
+      drop: P('M32 3C27 16 10 31 10 42A22 21 0 0 0 54 42C54 31 36 16 32 3Z', '#75cadd', '#387b9c', 4) + L(
+        'M20 43Q19 37 26 29', '#eaffff', 6),
+      leaf: G(leaf(0, 0, -36, .43, 0, 1) + leaf(-1, 4, 50, .39, 2, 1) + L('M0 16V-6', green, 4), 32, 40),
+      down: L('M10 22L32 43L54 22', ink, 7),
+      back: L('M39 10L17 32L39 54M18 32H57', ink, 6),
+      close: L('M14 14L50 50M14 50L50 14', ink, 6),
+      help: L('M16 20C17 -1 51 3 48 22C47 32 31 31 31 41', ink, 7) + E(31, 53, 4.5, 4.5, ink),
+      sound: shape('M9 24H19L35 11V53L19 40H9Z', '#eba34e') + L('M43 23Q53 32 43 41M50 14Q67 32 50 50', ink,
+        4),
+      mute: shape('M7 24H17L33 11V53L17 40H7Z', '#e7b577') + L('M42 24L58 40M58 24L42 40', ink, 4),
+      up: shape('M9 34L32 8L55 34H43V53H21V34Z', '#85af65') + L('M28 42V23L20 31', '#e3efa9', 4) + spark(52,
+        12, 10),
+      can: P('M22 39L4 21L10 17L31 32Z', blue, dark, 2.7) + E(7, 19, 6, 6, '#a2d7d1', dark, 2.7) + L(
+        'M24 28Q33 -1 48 13L53 24M48 25C68 12 65 47 49 46', dark, 7) + L(
+        'M24 28Q33 -1 48 13L53 24M48 25C68 12 65 47 49 46', blue, 3) + P('M20 25H53L56 52Q37 60 17 52Z',
+        blue, dark, 2.7) + E(36, 25, 17, 4, '#458589', dark, 2) + P(
+        'M48 29L51 52Q37 56 20 51L20 48Q40 52 48 29', '#4c9798') + L('M25 31L24 45', '#d7ede6', 3) + flower(
+        37, 41, .39),
+      spray: R(26, 16, 14, 16, 3, '#d29548', ink, 2.6) + shape('M13 9L46 6L53 18H39L34 22H25L28 16H13Z',
+        '#ef9467') + L('M28 16L18 28', ink, 3) + shape('M24 27H43L51 46Q54 59 42 59H23Q12 59 16 46Z',
+        '#a7d6bf') + P('M20 41Q29 36 46 41L49 53Q47 58 21 56Q16 54 20 41', '#71afa3') + L('M26 34L22 47',
+        cream, 3) + repeat(3, j => E(5 - j % 2 * 4, 7 + j * 6, 2, 2, '#519fb7')),
+      feed: shape('M18 7H48L44 16Q57 32 57 54Q46 60 8 55Q6 35 21 16Z', '#f0b857') + L('M20 16H46M13 50H51',
+        '#a95530', 4) + E(33, 34, 16, 14, cream, '#af6634', 2) + G(leaf(0, 0, 32, .23, 0, 1), 29, 44),
+      cloth: shape('M6 48Q12 34 17 18L45 11L59 44L45 54Z', '#ed866d') + shape(
+        'M6 46Q21 27 16 17L45 11Q43 30 55 40Q37 52 6 46Z', '#ffb491') + L('M15 40Q30 42 47 36M25 18L21 30',
+        cream, 3) + spark(52, 10, 10) + spark(9, 24, 7),
+      bag: R(23, 5, 18, 14, 6, 'none', ink, 4) + R(10, 14, 44, 44, 10, '#b56338', ink, 3) + R(15, 14, 34, 41,
+        7, '#eaa25c', ink, 2) + R(13, 14, 38, 19, 6, '#f1b66f', ink, 3) + R(18, 39, 28, 15, 4, '#f0bd74',
+        ink, 2) + R(27, 27, 10, 10, 2, '#ffe177', ink, 2) + L('M25 45H39', ink, 2),
+      town: R(10, 25, 44, 31, 2, cream, ink, 2.5) + R(36, 6, 9, 16, 1, '#e98954', ink, 2) + shape(
+        'M4 28L24 8H42L60 28Z', '#dc7850') + shape('M5 29L25 8L44 29Z', '#ffe7a4') + R(18, 36, 13, 20, 1,
+        '#83bdac', ink, 2) + R(38, 35, 10, 11, 1, '#a3d8d2', ink, 2) + E(25, 21, 4, 4, blue, ink, 2) + E(53,
+        45, 8, 11, '#93b45f', green, 2) + L('M4 57H61', '#593e2c', 3),
+      lock: R(19, 7, 26, 36, 13, 'none', ink, 6) + R(10, 25, 44, 33, 7, '#efbc65', ink, 3) + L('M32 37v8', ink,
+        6),
+      lamp: L('M32 4V14',ink,4) + P('M16 28L5 56Q32 63 59 56L48 28Z','#ffe697')
+        + E(32,31,9,10,'#fff8b0',ink,2.6) + R(26,10,12,10,3,'#cf8c57',ink,3)
+        + shape('M8 30Q11 15 32 15Q53 15 56 30Z','#78ac8b') + R(6,28,52,6,3,'#98c2a0',ink,3)
+        + L('M24 45L21 50M32 47V54M40 45L43 50','#c77934',3),
+      star: P('M32 0Q35 29 60 32Q35 35 32 64Q29 35 4 32Q29 29 32 0', '#fff296', '#e4a449', 2)
+    };
+    return svg(s[name] || '', '0 0 64 64', 'class="ico"')
+  }
+  const $ = q => document.querySelector(q),
+    dlg = $('dialog'),
+    tools = ['Лейка', 'Спрей', 'Удобрение', 'Очистка', 'Инвентарь'],
+    icons = ['can', 'spray', 'feed', 'cloth', 'bag'],
+    btn = (a, text, cls = '', title = '') =>
+    `<button data-a="${a}" class="${cls}" ${title?`title="${title}" aria-label="${title}"`:''}>${text}</button>`,
+    round = (a, ic, t) => btn(a, icon(ic), 'round', t),
+    money = n => `<span class="counter">${icon('coin')}${amount(n)}</span>`;
+  let S = fresh(),
+    tool = -1,
+    view = '',
+    choice = -1,
+    filter = -1,
+    target = -1,
+    fromPot = false,
+    toastTimer, ctx,
+    failed = false;
+  const room = () => S.rooms[S.loc],
+    here = i => room().slots[i],
+    bal = () => amount(S.money);
+
+  function save() {
+    try {
+      // Сохраняем отметку последнего рассчитанного шага, не теряя доли секунды.
+      localStorage.setItem(key, JSON.stringify(S))
+    } catch {
+      if (!failed) toast('Сохранение недоступно. Разрешите локальное хранилище.');
+      failed = true
+    }
+  }
+
+  function toast(msg) {
+    const el = $('#toast');
+    (dlg.open ? ($('.perkNote') || dlg) : document.body).append(el);
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2350)
+  }
+
+  function sound(a) {
+    if (!S.sound) return;
+    try {
+      ctx ??= new AudioContext();
+      if (ctx.state === 'suspended') ctx.resume();
+      let t = ctx.currentTime;
+      [...a].forEach((n, j) => {
+        const o = ctx.createOscillator(),
+          g = ctx.createGain(),
+          start = t + .085 * j;
+        o.frequency.value = n;
+        g.gain.setValueAtTime(.001, start);
+        g.gain.exponentialRampToValueAtTime(.05, start + .017);
+        g.gain.exponentialRampToValueAtTime(.0001, start + .4);
+        o.connect(g).connect(ctx.destination);
+        o.start(start);
+        o.stop(start + .42)
+      })
+    } catch {}
+  }
+
+  function hud() {
+    $('header').innerHTML = btn('stats',
+        `<span>${icon('coin')}<b id="balance"></b></span><span>${icon('heart')}${cozy(S)}</span>`, 'pill wallet',
+        'Награды за уход и уют') + btn('rooms', icon('leaf') + ['Мой дом','Балкон','Оранжерея','Крыша'][S.loc] + icon('down'), 'pill loc') +
+      `<div class="row">${round('upgrades','up','Улучшения')}${round('help','help','Как играть')}</div>`;
+    $('footer').innerHTML = tools.map((t, i) => btn(i === 4 ?
+        'bag' : 'tool:' + i, icon(icons[i]) + `<span>${['Лейка','Спрей','Питание','Очистка','Запасы'][i]}</span>` + (i === 0 ?
+          '<b class="badge" id="water"></b>' : i === 2 ? `<b class="badge">${S.food}</b>` : ''), 'tool' + (
+          tool === i ? ' on' : ''), ['Полив', 'Опрыскивание', 'Подкормка', 'Протереть листья', 'Инвентарь'][i]
+        )).join('') + '<div class="pair">' + go('arrange',svg(L('M32 6V58M6 32H58M22 16L32 6L42 16M22 48L32 58L42 48M16 22L6 32L16 42M48 22L58 32L48 42',ink,5),'0 0 64 64','class="ico"')+'Расстановка','alt')+btn('city', icon('town') + '<span>Выход в город</span>', 'city')+'</div>';
+    $('footer').insertAdjacentHTML('beforeend','<div id="gardenNote" role="status"></div>');
+    document.querySelectorAll('footer [data-a^="tool:"]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===tool)));
+    tickText()
+  }
+
+  let editing=false, selected=-1, furnishing=-1, trayPage=0, decorSection=0;
+  // Маршрут и силуэт заданы в координатах рисунка комнаты (640 × 920).
+  let restingRoom, lastAnchor, rest, atCat, facing=1, moveAt=0, purring, stretchTimer, trip;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function beds(r){
+    const places={sofa:[[335,595]],sill:[[320,425],[382,425],[258,425]]};
+    if(r.layout[CAT]){
+      const [x,y]=anchors[CAT][r.layout[CAT]];
+      places.home=[[x,y],[x<320?212:428,y]];
+    }
+    if(r.items[11] && r.layout[11]>=0){
+      const [x,y]=anchors[11][r.layout[11]];
+      places.blanket=[[x<320?230:x>440?410:x,y-23]];
+    }
+    return places;
+  }
+  function clearCat([x,y]){
+    return room().places.every((id,i)=>{
+      const [px,py,w]=spots[id];
+      const top=py-w*(room().slots[i] && stage(room().slots[i])>0?1.44:.51);
+      return Math.abs(x-px)>60+w*.31 || y+30<top || y-67>py;
+    });
+  }
+  function position(step,t){
+    const {a,b,lift}=step;
+    return [mix(a[0],b[0],t),mix(a[1],b[1],t)-4*lift*t*(1-t)];
+  }
+  function route(to,dest){
+    const path=[];
+    let last=atCat;
+    const climb=[atCat[0]<320?270:375,595];
+    function add(b,lift=0){
+      const length=Math.hypot(b[0]-last[0],b[1]-last[1]);
+      if(length>1)path.push({a:last,b,lift,ms:lift?470:Math.max(240,length*7)});
+      last=b;
+    }
+    // Точки разбега и приземления — на сиденье и на доске окна.
+    if(rest==='sill' || to==='sill'){
+      const up=to==='sill', sill=up?dest:atCat;
+      const edge=sill[0]===320?[362,425]:sill;
+      const seat=[edge[0]>370?382:edge[0]<270?258:281,595];
+      if(!up){add(edge);add(seat,72)}
+      if(rest==='home')add(climb,58);
+      if(up){add(seat);add(edge,72)}
+    }else if(rest==='home')add(climb,58);
+    add(dest);
+    // Проверяем ту же дугу, по которой затем движутся лапы.
+    for(const step of path)for(let i=0;i<=40;i++)if(!clearCat(position(step,i/40)))return null;
+    return path.length?path:null;
+  }
+  function sleeping(name,xy){
+    rest=name;atCat=xy;trip=null;
+    const cat=$('#ginger');
+    cat.dataset.rest=name;delete cat.dataset.motion;
+    cat.style.cssText=point(...xy);cat.disabled=editing;
+    cat.innerHTML=svg(G(kitten(),facing<0?670:0,0,0,facing,1),'263 550 144 90','preserveAspectRatio="none"');
+    moveAt=Date.now()+45000+Math.random()*40000;
+  }
+  function syncCat(){
+    const r=room(), sites=beds(r),manual=r.layout[CAT]?'home':'sofa';
+    if(restingRoom!==r || lastAnchor!==r.layout[CAT]){
+      restingRoom=r;lastAnchor=r.layout[CAT];facing=1;trip=null;rest=manual;atCat=sites[rest].find(clearCat)||sites[rest][0];
+    }
+    if(!sites[rest]?.some(p=>p[0]===atCat[0]&&p[1]===atCat[1]) || !clearCat(atCat)){
+      rest='sofa';atCat=sites.sofa[0];
+    }
+    if(trip){
+      const changed=trip.layout!==r.places.join() || trip.throwAt!==(r.items[11]?r.layout[11]:-1);
+      if(!changed)return;
+      trip=null;
+    }
+    sleeping(rest,atCat);
+  }
+  function stroll(){
+    const choices=[];
+    for(const [name,points] of Object.entries(beds(room()))){
+      if(name===rest || name==='home')continue;
+      for(const xy of points){
+        const path=route(name,xy);
+        if(path){choices.push({name,xy,path});break}
+      }
+    }
+    moveAt=Date.now()+45000+Math.random()*40000;
+    if(!choices.length)return;
+    const next=choices[Math.floor(Math.random()*choices.length)], frames=[];
+    let dir=facing;
+    const pose=(kind,ms,step)=>frames.push({kind,ms,step,dir});
+    if(reduced.matches)pose('pose',210);
+    else{
+      pose('rise',260);
+      next.path.forEach((s,i)=>{
+        const look=Math.sign(s.b[0]-s.a[0])||dir;
+        if(!i || look!==dir){dir=look;pose('turn',165)}
+        if(s.lift)pose('crouch',145);
+        pose(s.lift?'jump':'walk',s.ms,s);
+        if(s.lift)pose('land',185);
+      });
+      pose('curl',310);
+    }
+    const cat=$('#ginger'), r=room(), run={layout:r.places.join(),throwAt:r.items[11]?r.layout[11]:-1};trip=run;cat.disabled=true;cat.classList.remove('stretch');
+    let start=performance.now(), xy=atCat;
+    function animate(){
+      if(trip!==run)return;
+      const now=performance.now();
+      if(editing){run.paused??=now;requestAnimationFrame(animate);return}
+      if(run.paused!==undefined){start+=now-run.paused;delete run.paused}
+      while(frames.length && now-start>=frames[0].ms){
+        const frame=frames.shift();start+=frame.ms;
+        if(frame.step)xy=frame.step.b;
+        facing=frame.dir;
+      }
+      if(!frames.length){sleeping(next.name,next.xy);return}
+      const {kind,ms,dir,step}=frames[0], t=Math.max(0,(now-start)/ms);
+      cat.dataset.motion=kind;
+      cat.style.cssText=point(...(step?position(step,t):xy));
+      cat.innerHTML=catPose(kind,t,dir,step);
+      requestAnimationFrame(animate);
+    }
+    animate();
+  }
+  function catPose(kind,t,dir,step){
+    const wave=Math.sin(Math.PI*t), jump=kind==='jump'?wave:0;
+    const tall=kind==='rise'?t:kind==='curl'?1-t:kind==='pose'?.34*wave:1;
+    const squash=kind==='crouch'?t:kind==='land'?wave:0;
+    const turn=kind==='turn' && dir!==facing;
+    const orient=turn && t<.5?facing:dir;
+    const stride=kind==='walk'?2*Math.PI*t*Math.max(1,Math.round(Math.abs(step.a[0]-step.b[0])/41)):0;
+    const hip=-3-14*tall+11*squash-2*Math.sin(stride*2);
+    function paw(front,far){
+      const x=front?23:-29, phase=stride+(far!==front?Math.PI:0);
+      const dx=10*Math.sin(phase)+(front?14:-13)*jump;
+      const y=20-Math.max(0,Math.cos(phase))*10*(kind==='walk'?1:0)-jump*16;
+      const d=`M${x} ${hip+7} Q${x+(front?-4:7)} ${y-8} ${x+dx} ${y}h5`;
+      return `<g class="paw">${L(d,ink,15)+L(d,far?'#cc773e':'#f6ae57',10)+L(`M${x+dx} ${y}h5`,far?'#edbd80':cream,9)}</g>`;
+    }
+    const tail=`M-34 ${hip} Q-66 ${hip+18-26*tall} -56 ${hip+12-43*tall} q6 ${-12*tall+3*Math.sin(stride)} 13 -4`;
+    const body=E(-6,hip,43+6*(1-tall)+4*jump,25-4*tall,'#f8bd71',ink,3)+
+      G(L('M-28 -17l5 11M-13 -20l4 12M1 -20l3 10','#d98548',5),0,hip);
+    const face=P('M6 -11L4 -39L20 -29Q30 -33 42 -27L56 -37L54 -13C67 22 -6 22 6 -11Z','#ffd68b',ink,3)+
+      P('M9 -31L10 -19L17 -25M51 -30L50 -20L45 -24','#f59e81')+
+      E(30,0,17,9,cream)+(tall<.45?L('M14 -10q5 7 11 0M36 -10q5 7 11 0',ink,2.7):E(20,-10,3,4,ink)+E(41,-10,3,4,ink))+L('M27 0q3 4 6 0',ink,2.7)+E(30,-3,3,2,'#ac5e4d')+
+      E(14,-3,4,2,'#ec9773')+E(46,-3,4,2,'#ec9773');
+    const head=G(face,3,hip+4-10*tall-(kind==='turn'?4*wave:0),jump*8);
+    const cat=L(tail,ink,15)+L(tail,'#efab5c',10)+paw(false,true)+paw(true,true)+body+paw(false,false)+paw(true,false)+head;
+    const tilt=orient*jump*(step?.a[1]>step?.b[1]?-21:18);
+    return svg(E(0,23,56*(1-jump),7,'#71342130')+G(cat,0,0,tilt,orient*(turn?1-.56*wave:1),1),'-72 -45 144 90','preserveAspectRatio="none"');
+  }
+
+  function pet(){
+    const cat=$('#ginger');
+    cat.classList.remove('stretch');
+    void cat.offsetWidth;
+    cat.classList.add('stretch');
+    clearTimeout(stretchTimer);
+    stretchTimer=setTimeout(()=>cat.classList.remove('stretch'),1160);
+    moveAt=Math.max(moveAt,Date.now()+3000);
+    if(!S.sound)return;
+    try {
+      ctx ??= new AudioContext();
+      if(ctx.state==='suspended')ctx.resume();
+      purring?.stop();
+      // Тихий рокот: шум дыхания и мягкие импульсы с меняющимся ритмом.
+      const rate=ctx.sampleRate, buffer=ctx.createBuffer(1,Math.floor(rate*1.65),rate);
+      const samples=buffer.getChannelData(0);
+      let breath=0,phase=0;
+      for(let n=0;n<samples.length;n++){
+        const t=n/rate, wave=Math.sin(t*4.4);
+        phase+=2*Math.PI*(24+2*wave+.4*Math.sin(17*t))/rate;
+        breath+=Math.min(1,2000/rate)*(Math.random()*2-1-breath);
+        const pulse=(.5+.5*Math.cos(phase))**3;
+        const envelope=Math.min(1,t*10,(1.65-t)*3)*(.55+.45*Math.abs(wave));
+        samples[n]=envelope*(.022*Math.sin(4*phase)+.013*Math.sin(6*phase)+.22*breath)*(.25+.75*pulse);
+      }
+      purring=ctx.createBufferSource();purring.buffer=buffer;
+      purring.connect(ctx.destination);purring.start();
+    } catch { /* Без Web Audio кот всё равно потягивается. */ }
+  }
+  const skies=['Солнечное утро','Пасмурный день','Тёплый вечер','Дождь за окном'];
+  let rainOn=false, rainLoop;
+  function syncRain(){
+    const play=rainOn && S.sound && S.weather.mode===3 && !document.hidden;
+    if(!play){
+      if(rainLoop){rainLoop.stop();rainLoop.disconnect();rainLoop=null}
+      return;
+    }
+    if(rainLoop)return;
+    try{
+      ctx??=new AudioContext();
+      if(ctx.state==='suspended')ctx.resume();
+      const buffer=ctx.createBuffer(1,ctx.sampleRate*5,ctx.sampleRate), data=buffer.getChannelData(0);
+      let low=0,mid=0,seed=59;
+      for(let n=0;n<data.length;n++){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const noise=seed/2147483648-1;
+        low+=.032*(noise-low);mid+=.37*(noise-mid);
+        data[n]=(.042*low+.017*mid+.002*noise)*Math.min(1,n/500,(data.length-n)/500);
+      }
+      rainLoop=ctx.createBufferSource();rainLoop.buffer=buffer;rainLoop.loop=true;
+      rainLoop.connect(ctx.destination);rainLoop.start();
+    }catch{rainLoop=null;rainOn=false}
+  }
+  function lightRoom(){
+    const mode=S.weather.mode;
+    $('#game').dataset.weather=mode;
+    $('#back').setAttribute('aria-label',skies[mode]);
+    if($('#skyName'))$('#skyName').textContent=skies[mode];
+    syncRain();
+  }
+  function display(){
+    lightRoom();
+    const r=room();
+    $('#land').innerHTML=svg(hills(S.loc),'0 0 1440 900','preserveAspectRatio="xMidYMid slice"');
+    $('#back').innerHTML=scene(S.loc,r);
+    syncCat();
+    draw(); hud();
+    if(editing) editBar();
+  }
+  function point(x,y){return `left:${x/6.4}%;top:${y/9.2}%`}
+  function draw(){
+    const r=room();
+    $('#plants').innerHTML=r.slots.map((p,i)=>{
+      const pos=r.places[i], [x,y,w]=spots[pos], label=p?types[p.id][0]:'Посадить';
+      const guide=S.firstPlant && !editing && i===Math.max(0,r.places.indexOf(4));
+      const body=p?specimen(p):potArt(r.empty[i]);
+      const pic=svg(body,'-115 -245 230 340','class="spec" preserveAspectRatio="xMidYMax meet"');
+      const meter=p?`<span class="bubble">${icon('drop')}</span><span class="bar"><i></i></span>`:'<span class="plus">+</span>';
+      return `<button aria-label="${label}" data-a="slot:${i}" class="slot ${guide?'firstPot':''} ${p?'':'empty'} ${selected===i?'chosen':''}" style="${point(x,y)};width:${w/6.4}%;height:${(p?w*1.48:w*.96)/9.2}%;--delay:-${i*1.35}s">${pic}${meter}${guide?'<span class="seedHint">Посади первое семя</span>':''}</button>`;
+    }).join('');
+    $('#house').classList.toggle('editing',editing);
+    let marks='';
+    if(editing && selected>=0) marks=spots.map(([x,y],j)=>{
+      const occupied=r.places.includes(j);
+      return `<button class="mark ${occupied?'swap':''}" data-a="spot:${j}" aria-label="${occupied?'Поменять местами':'Переместить сюда'}" style="${point(x,y-38)}">${r.places[selected]===j?'✓':occupied?'⇄':'+'}</button>`;
+    }).join('');
+    if(editing && furnishing>=0) marks=anchors[furnishing].map(([x,y],j)=>
+      `<button class="mark" data-a="anchor:${j}" style="${point(x,y-anchorAdjust[furnishing])}" aria-label="Разместить здесь">${r.layout[furnishing]===j?'✓':'+'}</button>`).join('');
+    $('#targets').innerHTML=marks;
+    tickText();
+  }
+  function editBar(){
+    const r=room();
+    let title='Выберите горшок в доме или предмет внизу';
+    if(selected>=0) title=(here(selected)?types[here(selected).id][0]:pots[r.empty[selected]][0])+' · выберите место';
+    if(furnishing>=0) title=(furnishing===CAT?'Котёнок':decor[furnishing][0])+' · выберите место';
+    const ids=[CAT,...r.items.flatMap((owned,i)=>owned?[i]:[])];
+    if(!r.items.every(Boolean)) ids.push(-1);
+    const size = 4, pages = Math.ceil(ids.length/size);
+    if(furnishing>=0) trayPage=Math.floor(ids.indexOf(furnishing)/size);
+    trayPage=(trayPage+pages)%pages;
+    const items=ids.slice(trayPage*size,trayPage*size+size).map(i=>{
+      if(i<0) return btn('furnshop','+','furn','Купить декор');
+      const pic=i===CAT?svg(kitten(),'250 530 170 117'):propPic(i);
+      return btn('furn:'+i,pic,'furn'+(furnishing===i?' active':'')+(r.layout[i]<0?' stored':''),
+        i===CAT?'Котёнок':decor[i][0]+(r.layout[i]<0?' · в запасе':''));
+    }).join('');
+    const tray=pages===1?items:btn('trayPrev','‹','furn turn','Предыдущие предметы')+items+
+      btn('trayNext','›','furn turn','Следующие предметы');
+    const canStore=furnishing>=0 && furnishing!==CAT && r.layout[furnishing]>=0;
+    const leftButton=canStore?go('shelve','Убрать','alt'):go('stock','Горшки','alt');
+    const counter=pages>1&&selected<0&&furnishing<0?`Декор · ${trayPage+1} / ${pages}`:title;
+    $('footer').innerHTML=`<div class="prompt">${counter}</div><div class="tray">${tray}</div><div class="pair">${leftButton}${go('done','Готово')}</div>`;
+  }
+  function arrange(on=true){
+    tool=selected=furnishing=-1; editing=on;trayPage=0;
+    $('#game').classList.toggle('organize',on);
+    display();
+  }
+  function place(cmd,i){
+    const r=room();
+    if(cmd==='arrange') return arrange();
+    if(cmd==='done') return arrange(false);
+    if(cmd==='stock'){arrange(false);return openPanel('potlist')}
+    if(cmd==='furnshop'){arrange(false);decorSection=0;return openPanel(shops[2])}
+    if(cmd==='trayPrev'||cmd==='trayNext'){
+      trayPage+=cmd==='trayPrev'?-1:1;
+      selected=furnishing=-1;draw();editBar();return;
+    }
+    if(cmd==='shelve' && furnishing>=0 && furnishing!==CAT){
+      r.layout[furnishing]=-1;furnishing=-1;
+      toast('Предмет убран. Чтобы вернуть, выберите его в расстановке.');
+    }
+    if(cmd==='slot'){selected=i===selected?-1:i;furnishing=-1}
+    if(cmd==='furn'){furnishing=i===furnishing?-1:i;selected=-1}
+    if(cmd==='spot'&&selected>=0){
+      const other=r.places.indexOf(i);
+      if(other>=0)r.places[other]=r.places[selected];
+      r.places[selected]=i;
+      selected=-1; sound([523,660]);
+    }
+    if(cmd==='anchor'&&furnishing>=0){
+      r.layout[furnishing]=i; furnishing=-1; sound([523,660]);
+    }
+    display();
+  }
+  function potOptions(i){
+    const r=room();
+    return '<h3>Пустой горшок</h3><div class="scroll">'+pots.map(([name],j)=>!j||S.pots[j]||r.empty[i]===j?
+      btn('stand:'+j,potPic(j)+name+(r.empty[i]===j?' ✓':'')):'').join('')+btn('shop:1','Купить горшок')+'</div>';
+  }
+
+  function tickText() {
+    if (!$('#balance')) return;
+    const note=$('#gardenNote');
+    if(note){
+      const live=room().slots.filter(Boolean);
+      const ready=live.filter(p=>policy.some((_,i)=>(tool<0||tool===i)&&!left(p,i))).length;
+      const hint=S.firstPlant ? 'Можно выбрать любой горшок' : !live.length ? (S.seeds.some(Boolean)?'Нажмите «+», чтобы посадить семя':'Нажмите «+», чтобы выбрать семена') :
+        tool>=0 ? policy[tool].name+' · доступно: '+ready+' из '+live.length :
+        ready ? 'Ждут ухода: '+ready+' из '+live.length : 'Все растения ухожены';
+      if(note.textContent!==hint) note.textContent=hint;
+    }
+    const balance = $('#balance');
+    balance.textContent = bal();
+    balance.closest('.wallet').classList.toggle('stack', balance.textContent.length + String(cozy(S)).length > 5);
+    if($('#water')) $('#water').textContent = Math.floor(S.water) + '/' + waterCapacity;
+    document.querySelectorAll('.slot:not(.empty)').forEach(el => {
+      let p = here(+el.dataset.a.split(':')[1]);
+      if (!p) return;
+      el.querySelector('.bar i').style.width = p.w + '%';
+      // На горшке показываем нужный инструмент, а не только уровень влаги.
+      const task = tool >= 0 ? (left(p,tool) ? -1 : tool) : policy.findIndex((_,t)=>!left(p,t));
+      const bubble = el.querySelector('.bubble');
+      if (bubble.dataset.task !== String(task)) {
+        bubble.dataset.task = task;
+        bubble.innerHTML = task < 0 ? '' : icon(task === 0 ? 'drop' : icons[task]);
+      }
+      el.classList.toggle('low', task >= 0);
+      el.classList.toggle('resting', tool >= 0 && task < 0);
+      el.title = types[p.id][0] + ' • ' + stages[stage(p)] + ' • Влага ' + Math.ceil(p.w) + '%'
+    });
+    if ($('#cash')) $('#cash').textContent = bal();
+    if ($('#metrics')) {
+      const p=here(choice);
+      $('#metrics').innerHTML=metrics(p);
+      if ($('#metrics').dataset.stage !== String(stage(p))) {
+        $('.inspect .portrait').outerHTML=preview(p,'portrait');
+        $('#metrics').dataset.stage=stage(p);
+        if($('#life'))$('#life').innerHTML=historyRows(p);
+        if(p.g>=1 && $('.rule')) $('.rule').remove();
+      }
+    }
+    if ($('#schedule')) refreshCare(here(choice));
+    if ($('#readyCount')) $('#readyCount').textContent = readyCount();
+  }
+
+  function effect(i, t) {
+    let el = $(`[data-a="slot:${i}"]`),
+      box = el.getBoundingClientRect();
+    for (let j = 0; j < 8; j++) {
+      let v = document.createElement('span');
+      v.dataset.slot=i;
+      v.className = 'effect' + (t > 1 ? ' up' : '');
+      v.style.cssText =
+        `left:${box.left+box.width*(.2+.55*Math.random())}px;top:${box.bottom-box.height*(.26+Math.random()*.32)}px;animation-delay:${j*.068}s`;
+      v.innerHTML = icon(t === 0 || t === 1 ? 'drop' : t === 2 ? 'leaf' : 'star');
+      $('#game').append(v);
+      setTimeout(() => v.remove(), 1800)
+    }
+  }
+
+  function care(i,t) {
+    const p = here(i);
+    if (!p) return;
+    const result = perform(S,room(),p,t,Date.now());
+    if (result.reason === 'time') return toast(policy[t].name+' через '+waitTime(result.wait));
+    if (result.reason === 'food') return openPanel('fert',false);
+    if (result.reason === 'water') return toast('Лейка наполнится через '+clock((1-S.water)*12));
+    const peek = p.id===0 && !p.peeked && required.includes(t) && required.every(k=>left(p,k)>0);
+    if(peek){
+      document.querySelectorAll(`.effect[data-slot="${i}"]`).forEach(el=>el.remove());
+      p.peeked=true;
+      p.sprout??=Date.now();
+      if(dlg.open) close();
+    } else if (!dlg.open) effect(i,t);
+    sound(t<2 ? [560,740,880] : [440,550,660]);
+    draw(); hud();
+    if(peek){
+      const shoot=$(`[data-a="slot:${i}"] .shoot`);
+      shoot.classList.add('peek');
+      setTimeout(()=>shoot.classList.remove('peek'),1950);
+    }
+    toast(types[p.id][0]+' · '+policy[t].name.toLowerCase()+' · +'+amount(result.coins)+' мон.');
+  }
+
+  function action(a) {
+    const [cmd, num] = a.split(':'), i = +num;
+    if (cmd==='arrange'||editing) {
+      if(['arrange','slot','furn','spot','anchor','done','stock','furnshop','trayPrev','trayNext','shelve'].includes(cmd)) {
+        place(cmd,i);save();return
+      }
+      arrange(false);
+    }
+    if (cmd === 'tool') {
+      tool = tool === i ? -1 : i;
+      hud();
+      if (tool >= 0) toast(policy[i].name+' · +'+amount(reward(S,i))+' мон. · раз в '+policy[i].hours+' ч')
+    } else if (cmd === 'audio') {
+      S.sound = !S.sound;
+      if(!S.sound)purring?.stop();
+      syncRain();
+      if(dlg.open)openPanel('help',true);
+      hud();
+      sound([524, 658])
+    } else if (cmd === 'slot') {
+      if (!here(i)) {
+        target = i;
+        openPanel('plant')
+      } else if (tool >= 0) care(i, tool);
+      else {
+        choice = i;
+        openPanel('details')
+      }
+    } else menuAction(cmd, i);
+    save()
+  }
+
+  function tick() {
+    const now = Date.now();
+    if(!trip && now>=moveAt && !editing && !dlg.open && !document.hidden) stroll();
+    let before = room().slots.map(p => p && stage(p));
+    const clean = room().slots.map(p => p && p.clean > 0);
+    advance(S, now);
+    if(now>=S.weather.next){
+      S.weather=newWeather(now,S.weather.mode);
+      lightRoom();save();
+    }
+    if (room().slots.some((p, i) => p && stage(p) !== before[i])) {
+      draw();
+      sound([523, 659, 784, 1047])
+    } else if (room().slots.some((p, i) => p && clean[i] && !p.clean)) draw();
+    tickText()
+  }
+
+  function init() {
+    let grain = document.createElement('canvas');
+    grain.width = grain.height = 160;
+    let c = grain.getContext('2d'),
+      d = c.createImageData(160, 160);
+    for (let i = 0; i < d.data.length; i += 4) {
+      let n = Math.random() * 255;
+      d.data.set([n, n, n, 255], i)
+    }
+    c.putImageData(d, 0, 0);
+    $('#game').style.setProperty('--grain', 'url(' + grain.toDataURL() + ')');
+    document.body.insertAdjacentHTML('afterbegin', defs());
+    let broken = false;
+    try {
+      const raw = localStorage.getItem(key);
+      // Сброс прежней версии только при первом запуске нового дома.
+      if (!raw) localStorage.removeItem('quiet-garden-v1');
+      if (raw) {
+        S = validate(JSON.parse(raw));
+        advance(S, Date.now());
+      }
+    } catch {
+      broken = true
+    }
+    display();
+    save();
+    document.addEventListener('click', e => {
+      const el = e.target.closest('button[data-a]');
+      if (!el) return;
+      tick();
+      if(el.dataset.a==='cat')return pet();
+      sound([420]);
+      action(el.dataset.a)
+    });
+    setInterval(tick, 250);
+    setInterval(save, 5000);
+    addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', () => {
+      tick();syncRain();
+      save()
+    });
+    dlg.addEventListener('cancel', e => {
+      e.preventDefault();
+      close()
+    });
+    dlg.addEventListener('click', e => {
+      if (e.target === dlg) {
+        let b = dlg.getBoundingClientRect();
+        if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) close()
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (!dlg.open && e.key === 'Escape') {
+        if(editing)arrange(false);
+        tool = -1;
+        hud()
+      }
+    });
+    if (broken) toast('Не удалось прочитать сохранение');
+    else showGardenNews();
+  }
+
+  function showGardenNews() {
+    const seenKey = 'sill-garden.news.album-1';
+    try { if (localStorage.getItem(seenKey)) return; } catch { return; }
+    dlg.innerHTML = `<div class="body gardenNews">
+      ${svg(flower(28,27,.65,'#ffb498',5)+flower(60,22,1)+flower(92,27,.65,'#ffb498',5),'0 0 120 48','aria-hidden="true" style="width:120px;margin:auto"')}
+      <h2 id="title">Игра обновилась!</h2>
+      <p>Теперь растениям можно давать имена и хранить их истории в гербарии.</p>
+      <p>Подарите взрослое растение — и получите открытку из его нового дома.</p>
+      <p>А за окном теперь меняется погода. Иногда даже идёт дождь!</p>
+      ${go('close','Вернуться в сад','wide')}
+    </div>`;
+    dlg.showModal();
+    try { localStorage.setItem(seenKey,'1'); } catch { /* Сохранение игры не меняем. */ }
+  }
+  const shops = ['Ботаническая лавка', 'Гончарная мастерская', 'Магазин интерьера'],
+    preview = (p, cls = '') => svg(specimen(p), '-124 -245 248 344', `class="${cls}"`),
+    potPic = i => svg(potArt(i), '-86 -24 172 123'),
+    propPic = i => svg(prop(i), ['-110 -94 220 166', '-145 -105 290 210', '-215 -342 430 376', '-72 -97 144 116',
+      '-351 -173 702 460', '-119 -101 238 174', '-104 -100 208 205', '-94 -94 188 188',
+      '-104 -102 208 196', '-280 -150 560 300', '-87 -80 174 148', '-94 -86 188 172',
+      '-90 -96 180 158', '-93 -67 186 144', '-99 -97 198 168', '-102 -76 204 152',
+      '-92 -98 184 174', '-115 -119 230 230'
+    ][i]),
+    go = (a, t, cls = '') => btn(a, t, 'btn ' + cls),
+    buy = (a, n) => go(a, money(n)),
+    card = (pic, t, sub, action) =>
+    `<article class="card">${pic}<h4>${t}</h4><small>${sub}</small>${action}</article>`,
+    info = (ic, t, sub, button) => `<div class="info">${ic}<div><h4>${t}</h4><p>${sub}</p></div>${button}</div>`;
+
+  function town() {
+    let s = R(0, 0, 800, 465, 0, U('sky0')) + cloud(120, 74, .81) + cloud(680, 56, .65) + E(552, 56, 35, 35,
+      '#fff5b3') + P('M0 113Q132 38 281 117T552 108T800 103V465H0Z', '#93bb82') + P(
+      'M0 228Q157 154 424 190T800 193V465H0Z', '#bcd487') + L(
+      'M-25 291Q170 253 405 326T821 274M410 470Q328 396 405 326V188', '#f8dea0', 51) + L(
+      'M-25 291Q170 253 405 326T821 274M410 470Q328 396 405 326V188', '#e8bf83', 3) + L(
+      'M0 410Q119 335 225 405T459 414T810 401', '#fff0b5', 54) + L('M0 410Q119 335 225 405T459 414T810 401',
+      '#77bfc3', 42) + G(R(-37, -34, 74, 68, 4, '#e1a56a', ink, 3) + repeat(6, j => L(`M-36 ${10*j-25}h72`,
+      ink, 1)), 353, 421, -13);
+    const tree = G(R(-4, -10, 8, 47, 3, ink) + E(0, -12, 29, 39, '#53885c', green, 2) + E(-5, -19, 23, 29,
+      '#80aa5d') + E(-10, -32, 10, 9, '#acc95f') + L('M0 21V-10M0 3L13 -12M0 -3L-9 -15', green, 3));
+    s += repeat(21, j => G(tree, 12 + j * 41, 128 + Math.sin(j * 11) * 33, 0, .7)) + repeat(8, j => G(tree, [20,
+      259, 505, 790, 72, 228, 731, 530
+    ][j], [248, 208, 225, 249, 340, 324, 338, 372][j])) + repeat(32, j => flower(j * 343 % 800, 312 + j * 37 %
+      145, .28, j % 2 ? '#fffbd9' : '#ff9779'));
+    let buttons = '';
+    shops.forEach((name, j) => {
+      let x = [143, 400, 657][j],
+        y = j === 1 ? 184 : 251,
+        c = ['#67935d', '#c96746', '#537d8b'][j];
+      s += G(E(0, 0, 126, 17, '#62462c3d') + R(-89, -103, 178, 105, 4, '#ffecb9', ink, 3) + R(-77, -75, 85,
+        58, 1, '#9ccfce', ink, 3) + L('M-35 -75V-17M-77 -48H6', cream, 4) + R(27, -71, 48, 72, 3, c, ink,
+        3) + R(34, -64, 34, 32, 1, '#afd6cb', ink, 2) + E(39, -16, 3, 3, cream) + P(
+        'M-106 -93L-74 -146H73L106 -93Z', c, ink, 3) + repeat(11, i => G(P('M-9 -17H9V-3Q0 14 -9 -3Z',
+        i % 2 ? cream : c, ink, 1.3), i * 18 - 90, -80)) + E(0, -122, 32, 32, cream, ink, 3) + [G(leaf(0,
+        0, 32, .39, 0, 1) + leaf(-2, -3, -56, .27, 2), -4, -105), G(potArt(0), 0, -134, 0, .34), G(
+        prop(5), 0, -119, 0, .28)][j] + repeat(2, q => G(leaf(-2, 0, -29, .34) + leaf(1, 0, 23, .39, 2) +
+        flower(0, -28, .47, '#ffa087') + G(potArt(0), 0, 0, 0, .23), q ? 86 : -82, -12)), x, y);
+      buttons +=
+        `<button data-a="shop:${j}" style="left:${x/8}%;top:${(y-152)/4.65}%"><span>${name}</span></button>`
+    });
+    return `<div class="map">${svg(s,'0 0 800 465')}${buttons}</div>` + go('close', 'Вернуться домой',
+      'alt wide')
+  }
+
+  function metrics(p) {
+    const pending = required.filter(t => !left(p,t)).map(t => ['полив','опрыскивание','подкормка'][t]);
+    const grown = p.g >= 1;
+    const status = grown ? 'Выросло' : pending.length ? 'Пауза · ' + pending.join(', ') : 'Растёт · уход выполнен';
+    const rest = waitTime((GROW_MS-Math.round(p.g*GROW_MS))/1000);
+    return `<h3>${stages[stage(p)]}</h3>
+      <div class="statsline">Рост <b>${Math.floor(p.g*100)}%</b></div>
+      <div class="line"><i style="width:${100*p.g}%"></i></div>
+      <div class="statsline">Влага <b>${Math.ceil(p.w)}%</b></div>
+      <div class="line blue"><i style="width:${p.w}%"></i></div>
+      ${grown?'':`<div class="statsline leftTime">Осталось <b>${rest}</b></div>`}
+      <div id="growthState" class="${!grown&&pending.length?'stopped':''}">${status}</div>`;
+  }
+  function readyCount() {
+    let n=0;
+    for (const r of S.rooms) if (r.open) for (const p of r.slots) if(p) n += policy.filter((_,t)=>!left(p,t)).length;
+    return n;
+  }
+  function schedule() {
+    return '<div class="schedule" id="schedule">'+policy.map((a,t)=>
+      btn('care:'+t,icon(icons[t])+`<span><b>${a.name}</b><small></small></span>`, 'careBtn')
+    ).join('')+'</div>';
+  }
+  function refreshCare(p) {
+    const now=Date.now();
+    document.querySelectorAll('#schedule button').forEach((el,t)=>{
+      const wait=left(p,t,now), noFood=t===2 && !S.food, lowWater=t===0 && S.water<1;
+      const label=wait ? waitTime(wait) : lowWater ? 'Вода: '+clock((1-S.water)*12) :
+        noFood ? 'Купить · '+foodPrice : '+'+amount(reward(S,t))+' мон.';
+      el.disabled=!!wait || lowWater;
+      el.querySelector('small').textContent=label;
+      el.title=policy[t].name+' · раз в '+policy[t].hours+' ч';
+    });
+  }
+  const messages=[
+    ['Нина','Утром на кончиках эхеверии появилась розовая каёмка. Похожа на маленькую фарфоровую розу.'],
+    ['Федя','У опунции выросло ещё одно ушко. Теперь у нас на окне целый заяц!'],
+    ['Ася','Алоэ стоит у моей швейной машинки. За зиму его нижний лист дотянулся до катушек.'],
+    ['Лев','Поставил хавортию рядом с коллекцией ракушек. Полоски у неё точно как на самой любимой.'],
+    ['Лида','Твоя крассула пустила две веточки. Одна смотрит во двор, другая — прямо на мой стул.'],
+    ['Миша','Новый лист монстеры развернулся за ночь. С утра на стене целое кружево теней.'],
+    ['Тая','Фикус переехал в мастерскую. В его глянцевых листьях отражаются все мои лампы.'],
+    ['Марк','Сансевиерия встречает меня у двери. Высокая, строгая, а за неделю выпустила крошечный росток.'],
+    ['Рита','Калатея складывает листья к вечеру. Я уже по ней знаю, когда пора отложить книгу.'],
+    ['Вера','Твоя пилея прижилась на моей кухне. По утрам у неё там солнце.'],
+    ['Аня','Фиалка зацвела в день приезда бабушки. Она сразу узнала сорт, который рос у неё в детстве.'],
+    ['Петя','Ромашка теперь живёт над письменным столом. Сегодня нарисовал её на полях тетради.'],
+    ['Лена','Первый цветок гибискуса раскрылся к завтраку. Мы даже перенесли чайник к окну.'],
+    ['Илья','Антуриум стоит на пианино. Красное сердечко чуть дрожит, когда беру низкую ноту.'],
+    ['Соня','Провожу рукой по лаванде, открывая окно. Потом ещё долго пахнут пальцы.'],
+    ['Женя','У орхидеи показался новый бутон. Каждый день посылаю сестре его портрет.'],
+    ['Даша','На краешке листа алоказии повисла капля. В ней весь двор вверх ногами.'],
+    ['Костя','Гости по очереди угадывают, какие камешки в горшке живые. Литопсы пока побеждают.'],
+    ['Юля','У стрелиции вырос лист шире моей ладони. Под ним устроился мой деревянный попугай.'],
+    ['Яша','В пасмурное утро оксалис проспал дольше меня. Потом расправил все свои фиолетовые крылья.']
+  ];
+  const cleanName=str=>Array.from(str.trim()).slice(0,32).join(''),
+    escapeText=str=>str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),
+    caption=p=>types[p.id][0]+(p.nick?' · «'+escapeText(p.nick)+'»':''),
+    letterFor=id=>S.gifts.find(g=>g.id===id && g.letter),
+    stampDate=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',year:'numeric'});
+  let letterId=0,letterBack='book';
+  function historyRows(p){
+    const rows=[['sown','Посадка'],['sprout','Первый росток'],['mature','Взросление'],['gifted','Подарок']];
+    return rows.filter(([key])=>p[key]!=null).map(([key,label])=>
+      `<div>${label}<time datetime="${new Date(p[key]).toISOString()}">${stampDate.format(p[key])}</time></div>`).join('');
+  }
+  function album(){
+    const live=S.rooms.flatMap((r,j)=>r.slots.flatMap((p,i)=>p?[{p,j,i}]:[]));
+    const entry=({p,j,i})=>`<article class="albumEntry">${preview(p.gifted?plant(p.id,p.g):p)}<div><h4>${caption(p)}</h4>
+      <small>${p.gifted?'Подарено':rooms[j][0]+' · '+stages[stage(p)]}</small>
+      <div class="chronicle">${historyRows(p)}</div>${p.gifted?(p.letter?go('letter:'+p.id,'Есть открытка','alt'):''):go('visit:'+(j*10+i),'Открыть','alt')}</div></article>`;
+    return `<h3>Дома · ${live.length}</h3>`+(live.map(entry).join('')||'<p>Здесь появятся ваши растения.</p>')+
+      `<h3>Подаренные · ${S.gifts.length}</h3>`+(S.gifts.slice().reverse().map(p=>entry({p})).join('')||'<p>Здесь сохранятся истории подаренных растений.</p>');
+  }
+  function canGive() {
+    return S.rooms.reduce((n,r)=>n+r.slots.filter(Boolean).length,0)>1 || S.seeds.some(Boolean);
+  }
+
+  const upLevel = i => i === 0 ? S.level : room().lamp,
+    costUp = i => upgrades[i].prices[upLevel(i)];
+
+  function upgradeCard({name, step, prices}, i) {
+    const level = upLevel(i), limit = prices.length, price = costUp(i);
+    const bonus = level * step, full = level >= limit;
+    const scope = i === 0 ? 'Все комнаты' : rooms[S.loc][0];
+    const note = i === 0 ? 'к награде за полив' : 'ко всем наградам за уход';
+    const progress = repeat(limit, j => `<i class="${j < level ? 'filled' : ''}"></i>`);
+    return `<section class="perk ${i ? 'lightPerk' : ''}">
+      <div class="perkTop"><span class="perkIcon">${icon(i ? 'lamp' : 'drop')}</span>
+        <div><h3>${name}</h3><small>${scope}</small></div><b>${level} / ${limit}</b></div>
+      <div class="perkSteps" aria-hidden="true">${progress}</div>
+      <p>+${step}% ${note} за уровень</p>
+      <div class="perkFoot"><strong>+${bonus}%${full ? '' : ` <span>→</span> +${bonus + step}%`}</strong>
+        ${full ? '<b class="perkDone">Максимум</b>' : go('upgrade:' + i, 'Улучшить ' + money(price))}</div>
+    </section>`;
+  }
+
+  function foodRow() {
+    return info(icon('feed'), `Удобрение × ${foodPack}`, `Подкормка: +${amount(reward(S,2))} мон. В запасе: ` + S.food, buy('food', foodPrice))
+  }
+
+  function openPanel(v, keep = false) {
+    let r = room(),
+      p = here(choice),
+      title = '',
+      html = '',
+      back = '',
+      shop = shops.indexOf(v),
+      pos = keep ? ($('.body')?.scrollTop || 0) : 0;
+    if(v!==shops[0]) fromPot=false;
+    view = v;
+    document.body.append($('#toast'));
+    $('#toast').classList.remove('show');
+    if (shop >= 0) {
+      title = v;
+      back = 'city';
+      if (shop === 0) {
+        html =
+          `<div class="tabs">${['Все',...categories].map((n,j)=>btn('filter:'+(j-1),n,j-1===filter?'active':'')).join('')}</div>` +
+          foodRow() +
+          `<div class="cards">${seedOrder().map(i=>{const [name,price,dur]=types[i];return filter<0||filter===Math.floor(i/5)?card(preview(plant(i,1)),name,`Рост ${clock(dur)}<br>В запасе: ${S.seeds[i]}`,go('seed:'+i,'Семя '+money(price))):''}).join('')}</div>`
+      }
+      if (shop === 1) html =
+        '<p>Выберите растение дома, чтобы сменить горшок. Старый вернётся в инвентарь. Обычная терракота всегда бесплатна.</p><div class="cards">' +
+        pots.map(([name, price], j) => card(potPic(j), name, j ? 'В запасе: ' + S.pots[j] : 'Базовый горшок', j ?
+          buy('pot:' + j, price) : '<span class="stamp">Есть всегда</span>')).join('') + '</div>';
+      if (shop === 2) {
+        const tabs=sections.map((name,i)=>btn('style:'+i,name,decorSection===i?'active':'')).join('');
+        const goods=decor.map(([name,price,points],j)=>{
+          if(decorSection && decorSection!==sectionId[j])return '';
+          const owned=r.items[j], stored=r.layout[j]<0;
+          const action=owned?go('moveitem:'+j,stored?'Поставить':'Переставить','alt'):buy('decor:'+j,price);
+          return card(propPic(j),name,`Уют +${points}`+(owned?(stored?' · В запасе':' · В доме'):''),action);
+        }).join('');
+        html=`<div class="notice roomNote"><b>${rooms[S.loc][0]} · ${r.items.filter(Boolean).length} из ${decor.length}</b><br>Только расставленный декор даёт уют. Каждый балл добавляет 1% к наградам, всего до +${maxComfortBonus}%.</div><div class="tabs decorTabs">${tabs}</div><div class="cards decorCards">${goods}</div>`;
+      }
+    } else switch (v) {
+      case 'city':
+        title = 'Городской квартал';
+        html = town();
+        break;
+      case 'potlist':
+        title='Горшки в доме';
+        html='<p>Выберите пустой горшок, чтобы сменить его или посадить семя. Для пересадки нажмите на растение в доме.</p>'+r.slots.map((q,j)=>!q?info('',pots[r.empty[j]][0],'Место '+(j+1),go('selectpot:'+j,'Выбрать')):'').join('')+(!r.slots.includes(null)?go('rooms','Другие комнаты','wide'):'')+go('shop:1','Купить горшок','alt wide');break;
+      case 'plant':
+      case 'bag': {
+        let sow = v === 'plant';
+        title = sow ? 'Что посадим?' : 'Инвентарь';
+        if (!sow) target = r.slots.indexOf(null);
+        html =
+          `<div class="notice">${rooms[S.loc][0]} · Свободно мест: ${r.slots.filter(q=>!q).length} из ${r.slots.length} · Удобрения: ${S.food}</div>` +
+          (!sow ? go('book', 'Гербарий · ' + S.seen.reduce((a, b) => a + b, 0) + ' / 20', 'alt wide') : '') +
+          '<h3>Семена</h3>' + (S.seeds.some(Boolean) ? '<div class="cards">' + S.seeds.map((n, i) => n ? card(
+              preview(plant(i, 1)), types[i][0] + ' × ' + n,
+              `Рост ${clock(types[i][2])}`, target >= 0 ? go('sow:' + i, 'Посадить') :
+              'Нет места') : '').join('') + '</div>' :
+            '<p>Пока нет семян. Загляните в ботаническую лавку.</p>') + go('shop:0', 'В ботаническую лавку',
+            'wide');
+        if (sow) {
+          if (!S.seeds.some(Boolean)) {
+            const affordable=seedOrder().filter(i=>types[i][1]<=S.money);
+            if(affordable.length) html='<h3>Доступные семена</h3><div class="cards">'+affordable.map(i=>
+              card(preview(plant(i,1)),types[i][0],`Рост ${clock(types[i][2])}`,go('seed:'+i,'Купить '+money(types[i][1])))
+            ).join('')+'</div>'+go('shop:0','В ботаническую лавку','wide');
+          }
+          html='<div class="planting">'+html+potOptions(target)+go('moveempty','Переставить горшок','alt wide')+'</div>';
+        }
+        if (!sow) html +=
+          '<h3>Горшки</h3><p>Нажмите на растение без инструмента, чтобы его пересадить.</p><div class="cards">' +
+          pots.map(([n], i) => !i || S.pots[i] ? card(potPic(i), n, !i ? 'Бесплатно' : 'В запасе: ' + S.pots[
+            i], '') : '').join('') + '</div>' + go('shop:1', 'В гончарную мастерскую', 'alt wide');
+        break
+      }
+      case 'mine':
+      case 'book': {
+        title='Гербарий';back='bag';
+        const count=S.seen.reduce((a,b)=>a+b,0);
+        html=`<div class="tabs albumTabs">${btn('book',`Виды · ${count}/20`,v==='book'?'active':'')}${btn('mine','Мои растения',v==='mine'?'active':'')}</div>`;
+        if(v==='mine')html+=album();
+        else html+='<p>За первый подарок взрослого растения каждого вида приходит открытка.</p><div class="cards species">'+
+          types.map(([name],i)=>card(preview(plant(i,1),S.seen[i]?'':'dim'),name,categories[Math.floor(i/5)],
+            (S.seen[i]?'<span class="stamp">Вид выращен</span>':go('shop:0','В лавку','alt'))+
+            (letterFor(i)?go('letter:'+i,'Есть открытка'):'<small>Нет открытки</small>'))).join('')+'</div>';
+        break;
+      }
+      case 'letter': {
+        const gift=letterFor(letterId), [sender,text]=messages[letterId];
+        title='Открытка';back=letterBack;
+        html=`<article class="postcard"><div class="postArt">${preview(plant(letterId,1))}<div><small>Из нового дома</small><h3>${caption(gift)}</h3></div></div><p>${text}</p><b>${sender}</b></article>`;
+        break;
+      }
+      case 'rename':
+        title='Имя растения';back='details';
+        html=`<label for="nickname">${types[p.id][0]} · до 32 символов</label><input id="nickname" maxlength="32" autocomplete="off" placeholder="Например, Искорка">`+
+          go('saveName','Сохранить','wide')+(p.nick?go('clearName','Убрать имя','alt wide'):'');
+        break;
+      case 'details':
+        title = caption(p);
+        html =
+          `<div class="inspect">${preview(p,'portrait')}<div id="metrics">${metrics(p)}</div></div>${p.g<1?'<p class="rule">До зрелости нужно 24 ч роста. Полив и спрей — каждые 6 ч, питание — каждые 12 ч.</p>':''}${schedule()}<div class="plantActions">` +
+          go('potsMenu','Горшок','alt')+go('moveplant','Переставить')+go('give','Подарить','alt')+'</div>'+go('rename',p.nick?'Изменить имя':'Дать имя','alt wide')+`<div class="chronicle" id="life">${historyRows(p)}</div>`;
+        break;
+      case 'potsMenu':
+        title='Пересадка';
+        back='details';
+        html=`<p>Сейчас: ${pots[p.pot][0]}. Рост и время ухода сохранятся.</p><div class="scroll">${pots.map(([n],i)=>i!==p.pot&&(!i||S.pots[i])?btn('repot:'+i,potPic(i)+n):'').join('')}</div>` + go('shop:1','Купить горшок','wide');
+        break;
+      case 'give':
+        title = 'Подарить растение?';
+        back = 'details';
+        html = canGive() ? `<p>${caption(p)} освободит место. Горшок останется у вас. За подарок монеты не начисляются.</p>` + go('confirm','Подарить безвозмездно','wide') :
+          '<p>Это ваше последнее растение. Сначала купите семя, чтобы осталась возможность заработать.</p>'+go('shop:0','В лавку','wide');
+        break;
+      case 'fert':
+        title = 'Удобрения закончились';
+        html = foodRow() + go('close','К растениям','alt wide');
+        break;
+      case 'stats':
+        title = 'Ваш сад';
+        html = `<div class="notice">Действий по уходу: <b id="readyCount">${readyCount()}</b> · Все комнаты</div>` +
+          `<h3>Награды · ${rooms[S.loc][0]}</h3>` + policy.map((a,t)=>info(icon(icons[t]),a.name,`Раз в ${a.hours} ч`,money(reward(S,t)))).join('') +
+          `<p style="margin-top:10px">Награды за одно растение с учётом всех бонусов. Полив: +${S.level * upgrades[0].step}%. Фитолампа: +${r.lamp * upgrades[1].step}%. За ожидание монет нет.</p>` +
+          info(icon('heart'), 'Уют: ' + cozy(S), 'Ко всем наградам: +' + comfort(S) + '%', go('shop:2', 'За декором')) + info(icon('leaf'), 'Гербарий', 'Выращено видов: ' + S
+          .seen.reduce((a, b) => a + b, 0) + ' из 20', go('book', 'Открыть', 'alt')) + go('upgrades',
+          'Улучшения', 'wide');
+        break;
+      case 'rooms':
+        title = 'Локации';
+        html = rooms.map(([name, price], i) => info('<div class="thumb">' + scene(i, S.rooms[i], true) +
+          '</div>', name, `Занято: ${S.rooms[i].slots.filter(Boolean).length} из ${S.rooms[i].slots.length}`, i === S.loc ?
+          '<span class="stamp">Вы здесь</span>' : S.rooms[i].open ? go('room:' + i, 'Перейти') : go(
+            'room:' + i, icon('lock') + money(price), 'alt'))).join('');
+        break;
+      case 'upgrades':
+        title = 'Улучшения';
+        html = `<div class="perks">${upgrades.map(upgradeCard).join('')}</div>
+          <p class="perkNote" aria-live="polite"><span>Полив в этой комнате: <b>+${amount(reward(S,0))} мон.</b></span></p>`;
+        break;
+      case 'help':
+        title = 'Как играть';
+        html =
+          `<h3>Как обустроить дом</h3><p>Нажмите «Расстановка», выберите горшок в доме или декор внизу, затем коснитесь «+». Стрелки меняют горшки местами. Расположение сохраняется сразу. Стрелками внизу листайте декор. Можно убрать предмет в запас и вернуть позже без повторной покупки. Чтобы сменить пустой горшок, нажмите на него вне режима расстановки.</p><h3>Уход и монеты</h3><p>Коснитесь растения без инструмента, чтобы узнать время до следующего действия. Значок над горшком показывает, что уже можно сделать. Выберите инструмент — он подсветит подходящие растения. Нажмите ещё раз, чтобы убрать его.</p><p>Базовые награды: ${policy.map(a=>a.name+': +'+a.coins+' монет раз в '+a.hours+' ч.').join(' ')} Награды доступны с момента посадки. У каждого растения свой график. Пропущенные действия не копятся.</p><p>Лейка восстанавливает порцию за 12 с. Подкормка расходует одну порцию удобрения. В лавке ${foodPack} порции стоят ${foodPrice} монеты. Уют повышает награды за уход.</p><h3>Улучшения</h3><p>Доход от полива растёт на ${upgrades[0].step}% за уровень во всех комнатах. Фитолампа добавляет ${upgrades[1].step}% за уровень ко всем наградам за уход только в комнате, где её установили. Бонусы складываются и считаются от базовой награды. Фитолампа не меняет время роста.</p><h3>Рост</h3><p>Чтобы посадить семя, нажмите на пустой горшок. Полив увлажняет почву на 6 ч. Любому растению нужны 24 часа активного роста. Для роста одновременно нужны полив, опрыскивание (каждые 6 ч) и подкормка (каждые 12 ч). Время считается и при закрытой игре, пока действуют все три вида ухода. Пропущенный уход ставит рост на паузу. Накопленный прогресс не теряется. Очистка каждые 8 ч даёт монеты, но для роста не обязательна.</p><h3>Сохранение</h3><p>Игра сохраняется в этом браузере. Время ухода идёт даже при закрытой игре, но монеты начисляются только за ваши действия.</p>` +
+          `<h3 id="skyName">${skies[S.weather.mode]}</h3>`+
+          go('rainSound',rainOn?'Выключить шум дождя':'Включить шум дождя','alt wide')+
+          go('audio',S.sound?'Выключить звук':'Включить звук','alt wide')+go('backup', 'Перенести сохранение', 'alt wide') +
+          go('restart','Начать заново','alt wide');
+        break;
+      case 'restart':
+        title='Начать заново?';
+        back='help';
+        html='<p>Вы начнёте с пустыми горшками и 100 монетами. Текущий сад и покупки будут удалены. Это нельзя отменить.</p>'+go('close','Оставить мой сад','wide')+go('newgame','Начать заново','alt wide');
+        break;
+      case 'backup':
+        title = 'Сохранение';
+        back = 'help';
+        html =
+          '<p>Скопируйте код и сохраните его в надёжном месте. Чтобы перенести сад, вставьте код вместо текущего и нажмите «Загрузить».</p><textarea aria-label="Код сохранения" rows="5" spellcheck="false">' +
+          btoa(encodeURIComponent(JSON.stringify(S))) + '</textarea><div class="row">' + go('copy',
+            'Скопировать', 'alt') + go('restore', 'Загрузить') + '</div>';
+        break;
+      case 'replace':
+        title = 'Заменить текущий сад?';
+        html = '<p>Вместо текущего прогресса будет загружено сохранение из кода.</p>' + go('accept',
+          'Да, загрузить', 'wide') + go('close', 'Отмена', 'alt wide');
+        break;
+    }
+    dlg.innerHTML =
+      `<div class="head">${back?round(back,'back','Назад'):''}<h2 id="title">${title}</h2><span class="counter">${icon('coin')}<b id="cash">${bal()}</b></span>${round('close','close','Закрыть')}</div><div class="body">${html}</div>`;
+    if (!dlg.open) dlg.showModal();
+    if(v==='rename'){
+      const input=$('#nickname');input.value=p.nick||'';input.focus();
+      input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)action('saveName')};
+    }
+    if (v === 'details') refreshCare(p);
+    $('.body').scrollTop = pos
+  }
+
+  function close() {
+    document.body.append($('#toast'));
+    $('#toast').classList.remove('show');
+    view = '';
+    dlg.close();
+    dlg.innerHTML = ''
+  }
+
+  function needsFirstSeed() {
+    return !S.seeds.some(Boolean) && !S.rooms.some(r=>r.slots.some(Boolean));
+  }
+  function seedOrder() {
+    const ids = types.map((_,i)=>i);
+    return needsFirstSeed() ? ids.sort((a,b)=>types[a][1]-types[b][1]) : ids;
+  }
+  function pay(price, buyingSeed=false) {
+    if (S.money < price) {
+      toast('Не хватает монет: ' + amount(price - S.money));
+      return false
+    }
+    if (!buyingSeed && needsFirstSeed() && S.money-price < Math.min(...types.map(t=>t[1]))) {
+      toast('Сначала купите семя в ботанической лавке');
+      return false
+    }
+    S.money = rounded(S.money - price);
+    sound([620, 820]);
+    return true
+  }
+
+  function menuAction(cmd, i) {
+    let r = room(),
+      p = here(choice),
+      msg = '';
+    switch (cmd) {
+      case 'rainSound':
+        if(!S.sound)return toast('Сначала включите общий звук');
+        rainOn=!rainOn;syncRain();return openPanel('help',true);
+      case 'letter':
+        if(!letterFor(i))return;
+        letterId=i;letterBack=view;return openPanel('letter');
+      case 'visit':
+        if(!S.rooms[Math.floor(i/10)]?.slots[i%10])return;
+        S.loc=Math.floor(i/10);choice=i%10;tool=-1;display();return openPanel('details');
+      case 'saveName':case 'clearName':
+        if(!p||view!=='rename')return;
+        p.nick=cmd==='clearName'?'':cleanName($('#nickname').value);
+        return openPanel('details');
+      case 'close':
+        return close();
+      case 'style':
+        decorSection=i;
+        return openPanel(shops[2]);
+      case 'shop':
+        fromPot=i===0 && view==='plant' && !S.seeds.some(Boolean);
+        decorSection=0;
+        filter = -1;
+        return openPanel(shops[i]);
+      case 'filter':
+        filter = i;
+        return openPanel(shops[0]);
+      case 'seed':
+        if (!pay(types[i][1],true)) return;
+        S.seeds[i]++;
+        if(view==='plant' || fromPot){tickText();return openPanel('plant')}
+        msg = types[i][0] + ' • семя в инвентаре';
+        break;
+      case 'food':
+        if (!pay(foodPrice)) return;
+        S.food += foodPack;
+        hud();
+        msg = 'В запасе удобрений: ' + S.food;
+        break;
+      case 'pot':
+        if (!pay(pots[i][1])) return;
+        S.pots[i]++;
+        msg = 'Горшок в инвентаре';
+        break;
+      case 'decor':
+        if (r.items[i] || !pay(decor[i][1])) return;
+        r.items[i] = 1;
+        display();
+        msg = 'Уют +' + decor[i][2];
+        break;
+      case 'upgrade': {
+        if (i !== 0 && i !== 1) return;
+        const price = costUp(i);
+        if (price === undefined || !pay(price)) return;
+        if (i === 0) S.level++;
+        else r.lamp++;
+        display();
+        msg = upgrades[i].name + ' · уровень ' + upLevel(i);
+        break;
+      }
+      case 'room':
+        if (!S.rooms[i].open && !pay(rooms[i][1])) return;
+        S.rooms[i].open = true;
+        S.loc = i;
+        tool = -1;
+        close();
+        display();
+        return;
+      case 'stand': {
+        if(target<0 || here(target) || (i!==r.empty[target] && i && !S.pots[i]))return;
+        let old=r.empty[target];
+        if(old)S.pots[old]++;
+        if(i)S.pots[i]--;
+        r.empty[target]=i;close();display();return toast('Горшок на месте');
+      }
+      case 'selectpot':target=i;return openPanel('plant');
+      case 'moveplant':close();arrange();place('slot',choice);return;
+      case 'moveempty':close();arrange();place('slot',target);return;
+      case 'moveitem':close();arrange();place('furn',i);return;
+      case 'sow':
+        if (!S.seeds[i] || target < 0 || here(target)) return;
+        S.seeds[i]--;
+        S.firstPlant=false;
+        r.slots[target] = plant(i, 0, r.empty[target]);
+        r.slots[target].sown=Date.now();
+        if(i===0) r.slots[target].peeked=false;
+        r.empty[target]=0;
+        tool = -1;
+        close();
+        display();
+        effect(target, 2);
+        return toast(types[i][0] + ' • семя посажено');
+      case 'care':
+        return care(choice, i);
+      case 'repot':
+        if (p.pot === i || i && !S.pots[i]) return;
+        if (i) S.pots[i]--;
+        if (p.pot) S.pots[p.pot]++;
+        p.pot = i;
+        draw();
+        view = 'details';
+        msg = 'Новый горшок: ' + pots[i][0];
+        break;
+      case 'confirm': {
+        if(view!=='give'||!p||!canGive())return;
+        const {id,g,nick,sown,sprout,mature}=p;
+        const letter=g===1 && !letterFor(id);
+        S.gifts.push({id,g,nick,sown,sprout,mature,gifted:Date.now(),letter});
+        if (p.pot) S.pots[p.pot]++;
+        r.slots[choice] = null;
+        close();
+        display();
+        return toast(letter?'Растение подарено · В гербарии новая открытка':'Растение подарено');
+      }
+      case 'copy': {
+        let input = $('textarea');
+        input.select();
+        try {
+          if (document.execCommand('copy')) return toast('Код скопирован')
+        } catch {}
+        return toast('Скопируйте выделенный код')
+      }
+      case 'restore':
+        try {
+          incoming = validate(JSON.parse(decodeURIComponent(atob($('textarea').value.trim()))));
+          return openPanel('replace')
+        } catch {
+          return toast('Код не подходит. Проверьте сохранение.')
+        }
+      case 'newgame':
+        if (view!=='restart') return;
+        rainOn=false;S=fresh();incoming=null;
+        target=choice=filter=-1;
+        close();arrange(false);
+        return;
+      case 'accept':
+        if (!incoming) return;
+        rainOn=false;S = incoming;
+        advance(S, Date.now());
+        incoming = null;
+        tool = -1;
+        close();
+        display();
+        return toast('Сад восстановлен');
+      default:
+        return openPanel(cmd)
+    }
+    let prev = view;
+    openPanel(prev, true);
+    toast(msg)
+  }
+
+  let incoming = null;
+
+  function validate(d) {
+    const check = ok => {
+        if (!ok) throw Error('save')
+      },
+      num = (v, max, int = false) => {
+        check(Number.isFinite(v) && v >= 0 && v <= max && (!int || Number.isInteger(v)));
+        return v
+      },
+      arr = (v, n, m) => {
+        check(Array.isArray(v) && v.length === n);
+        return v.map(q => num(q, m, true))
+      };
+    check(d.v === 1 && Array.isArray(d.rooms) && d.rooms.length === 4);
+    let s = fresh();
+    s.at = Math.min(Date.now(),Math.floor(num(d.at, 1e14)));
+    // Старые уровни лейки становятся уровнями дохода; возвращаем дробный остаток в баланс.
+    s.money = rounded(num(d.money, 1e14) + num(d.bonusCents ?? 0, 99, true) / 100);
+    s.level = num(d.level, upgrades[0].prices.length, true);
+    s.water = Math.min(waterCapacity, num(d.water, 17));
+    s.loc = num(d.loc, 3, true);
+    s.food = num(d.food, 1e8, true);
+    s.sound = d.sound !== false;
+    s.seeds = arr(d.seeds, 20, 1e8);
+    s.seen = arr(d.seen, 20, 1);
+    if(d.weather){
+      const mode=num(d.weather.mode,3,true), next=num(d.weather.next,1e14,true), now=Date.now();
+      s.weather=next>now?{mode,next}:newWeather(now,mode);
+    }
+    function journal(src,dst){
+      if(typeof src.nick==='string')dst.nick=cleanName(src.nick);
+      for(const field of ['sown','sprout','mature']) if(src[field]!=null) dst[field]=num(src[field],1e14,true);
+      return dst;
+    }
+    const received=new Set();
+    if(d.gifts!==undefined){
+      check(Array.isArray(d.gifts));
+      s.gifts=d.gifts.map(item=>{
+        const id=num(item.id,19,true), g=num(item.g,1), gifted=num(item.gifted,1e14,true);
+        const letter=item.letter===true && g===1 && !received.has(id);
+        if(letter)received.add(id);
+        return journal(item,{id,g,gifted,letter});
+      });
+    }
+    s.pots = arr(d.pots, 6, 1e8);
+    s.rooms = d.rooms.map((r, i) => {
+      // Возврат за снятый с продажи автополив. Флаг не попадает в новый файл.
+      if (r.auto === true) s.money = rounded(s.money + 420);
+      // Старые купленные места сохраняем вместе с их растениями и декором.
+      check(Array.isArray(r.slots) && r.slots.length >= rooms[i][2] && r.slots.length <= rooms[i][2] + 2);
+      const positions=r.places ? arr(r.places,r.slots.length,9) : r.slots.map((_,j)=>j);
+      check(new Set(positions).size===positions.length);
+      // В старых сохранениях шестым индексом был котёнок, а не часы.
+      const count = r.items?.length;
+      check(count === 6 || count === decor.length);
+      const items = arr(r.items,count,1).concat(zeros(decor.length-count));
+      const layout = zeros(decor.length+1);
+      if (r.layout !== undefined) {
+        check(Array.isArray(r.layout) && r.layout.length===count+1);
+        r.layout.forEach((v,j)=>{
+          const slot=j===count?CAT:j;
+          layout[slot]=(slot!==CAT && v===-1) ? -1 : num(v,anchors[slot].length-1,true);
+        });
+      }
+      return {
+        open: r.open === true,
+        lamp: typeof r.lamp === 'boolean' ? Number(r.lamp) : num(r.lamp ?? 0, upgrades[1].prices.length, true),
+        items,
+        places: positions,
+        empty: r.empty ? arr(r.empty,r.slots.length,5) : zeros(r.slots.length),
+        layout,
+        slots: r.slots.map(p => {
+          if (p === null) return null;
+          let q = plant(num(p.id, 19, true), num(p.g, 1), num(p.pot, 5, true), num(p.w, 100));
+          if (p.starter === true && q.id === 5) q.starter = true;
+          if (p.due !== undefined) {
+            q.due = arr(p.due,4,1e14).map((deadline,t) =>
+              Math.min(deadline, Date.now()+policy[t].hours*hour*1000));
+          }
+          if(q.id===0) q.peeked=p.peeked===true || q.g>0 ||
+            (p.peeked===undefined && required.every(t=>q.due[t]>0));
+          q.clean = Math.min(60, num(p.clean, 120));
+          return journal(p,q)
+        })
+      }
+    });
+    check(s.rooms[0].open && s.rooms[s.loc].open);
+    s.firstPlant = d.firstPlant === true && !s.rooms.some(r=>r.slots.some(Boolean));
+    return s
+  }
+  init();
+})();
+</script>
+</body>
+</html>
